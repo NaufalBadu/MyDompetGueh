@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo dompet DompetKos, dipakai untuk ikon dan splash screen. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#3A9A6B"
+        android:pathData="M40,32H66Q71,32 71,37V43Q71,48 66,48H40Q35,48 35,43V37Q35,32 40,32Z" />
+    <path
+        android:fillColor="#62D99B"
+        android:pathData="M37,38H71Q78,38 78,45V66Q78,73 71,73H37Q30,73 30,66V45Q30,38 37,38Z" />
+    <path
+        android:fillColor="#101512"
+        android:pathData="M64,48H73Q78,48 78,53V58Q78,63 73,63H64Q59,63 59,58V53Q59,48 64,48Z" />
+    <path
+        android:fillColor="#62D99B"
+        android:pathData="M64,55.5a3,3 0 1,0 6,0a3,3 0 1,0 -6,0Z" />
+</vector>
