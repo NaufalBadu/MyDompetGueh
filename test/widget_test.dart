@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_mydompet/app.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,5 +32,30 @@ void main() {
     await tester.pumpWidget(const DompetKosApp(showOnboarding: false));
     expect(find.text('DompetKos'), findsOneWidget);
     expect(find.text('Lewati'), findsNothing);
+  });
+
+  testWidgets('navigasi bawah membuka 5 menu dan kembali ke Beranda', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DompetKosApp(showOnboarding: false));
+
+    const halaman = {
+      'Riwayat': 'Belum ada transaksi',
+      'Statistik': 'Belum ada data',
+      'Tagihan': 'Belum ada tagihan',
+      'Pengaturan': 'Pengaturan segera hadir',
+      'Beranda': 'Beranda segera hadir',
+    };
+    for (final MapEntry(key: menu, value: isi) in halaman.entries) {
+      await tester.tap(find.widgetWithText(NavigationDestination, menu));
+      await tester.pumpAndSettle();
+      expect(find.text(isi), findsOneWidget);
+    }
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Tagihan'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Beranda segera hadir'), findsOneWidget);
   });
 }
