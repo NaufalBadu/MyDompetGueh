@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/constants/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/currency_formatter.dart';
 import 'core/widgets/custom_button.dart';
 import 'core/widgets/custom_card.dart';
 import 'core/widgets/custom_input.dart';
@@ -40,7 +41,10 @@ class _ThemePreview extends StatelessWidget {
               children: [
                 Text('Contoh saldo', style: text.titleMedium),
                 const SizedBox(height: 8),
-                Text('Rp1.500.000', style: text.headlineMedium),
+                Text(
+                  CurrencyFormatter.format(1500000),
+                  style: text.headlineMedium,
+                ),
                 const SizedBox(height: 12),
                 const Text('Aman', style: TextStyle(color: AppColors.primary)),
                 const Text(
@@ -52,7 +56,12 @@ class _ThemePreview extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const CustomInput(label: 'Nominal', prefixText: 'Rp '),
+          CustomInput(
+            label: 'Nominal',
+            prefixText: 'Rp ',
+            keyboardType: TextInputType.number,
+            inputFormatters: [RupiahInputFormatter()],
+          ),
           const SizedBox(height: 16),
           CustomButton(label: 'Simpan', icon: Icons.check, onPressed: () {}),
           const SizedBox(height: 12),
