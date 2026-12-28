@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/constants/app_colors.dart';
 import 'core/theme/app_theme.dart';
@@ -8,21 +9,34 @@ import 'core/widgets/custom_card.dart';
 import 'core/widgets/custom_input.dart';
 import 'core/widgets/empty_state.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
+import 'features/onboarding/screens/setup_screen.dart';
 
 class DompetKosApp extends StatelessWidget {
-  const DompetKosApp({super.key, required this.showOnboarding});
+  const DompetKosApp({
+    super.key,
+    required this.showOnboarding,
+    this.showSetup = false,
+  });
 
   final bool showOnboarding;
 
+  /// True kalau belum ada periode aktif.
+  final bool showSetup;
+
   @override
   Widget build(BuildContext context) {
+    final Widget start = showSetup
+        ? const SetupScreen(nextPage: _ThemePreview())
+        : const _ThemePreview();
+
     return MaterialApp(
       title: 'DompetKos',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
-      home: showOnboarding
-          ? const OnboardingScreen(nextPage: _ThemePreview())
-          : const _ThemePreview(),
+      locale: const Locale('id', 'ID'),
+      supportedLocales: const [Locale('id', 'ID')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: showOnboarding ? OnboardingScreen(nextPage: start) : start,
     );
   }
 }
