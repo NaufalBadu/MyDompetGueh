@@ -8,7 +8,7 @@ Setiap tahap dikerjakan satu per satu: selesaikan, tes, commit, baru lanjut.
 
 | Tahap | Isi | Selesai kalau | Status |
 |---|---|---|---|
-| 1 | Proyek Flutter, dependensi, struktur folder | APK kosong terpasang di HP | proses |
+| 1 | Struktur folder proyek | Semua folder sesuai rancangan | selesai |
 | 2 | Tema Premium Dark, font, warna | Semua warna diambil dari tema | belum |
 | 3 | Komponen bersama: tombol, kartu, input, tampilan kosong | Tampil konsisten di halaman contoh | belum |
 | 4 | Format rupiah dan tanggal | Lolos unit test | belum |
@@ -80,10 +80,6 @@ Setiap tahap dikerjakan satu per satu: selesaikan, tes, commit, baru lanjut.
 - Kiriman baru masuk ke saldo awal periode, tidak dicatat lagi sebagai pemasukan
 - Sisa hari 0 atau kurang: jangan membagi, tampilkan status periode
 - Dana aman minus: tampilkan "dana kurang"
-
-## Cara mendapatkan APK
-
-Setiap push ke `main` otomatis dibuild di tab **Actions**. Buka hasil build yang berhasil, unduh **dompetkos-apk** di bagian Artifacts, ekstrak, lalu pasang di HP.
 
 ## Menjalankan di laptop
 
