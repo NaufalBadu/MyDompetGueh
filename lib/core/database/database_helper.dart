@@ -6,9 +6,7 @@ import 'database_migrations.dart';
 /// Membuka database sekali lalu dipakai bersama.
 class DatabaseHelper {
   /// [factory] dan [path] hanya diisi saat testing.
-  DatabaseHelper({DatabaseFactory? factory, String? path})
-      : _factory = factory,
-        _path = path;
+  DatabaseHelper({this._factory, this._path});
 
   static final instance = DatabaseHelper();
   static const fileName = 'dompetkos.db';
