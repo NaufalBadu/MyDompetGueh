@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'core/constants/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/custom_button.dart';
+import 'core/widgets/custom_card.dart';
+import 'core/widgets/custom_input.dart';
+import 'core/widgets/empty_state.dart';
 
 class DompetKosApp extends StatelessWidget {
   const DompetKosApp({super.key});
@@ -30,30 +34,34 @@ class _ThemePreview extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Contoh saldo', style: text.titleMedium),
-                  const SizedBox(height: 8),
-                  Text('Rp1.500.000', style: text.headlineMedium),
-                  const SizedBox(height: 12),
-                  const Text('Aman', style: TextStyle(color: AppColors.primary)),
-                  const Text(
-                    'Mendekati batas',
-                    style: TextStyle(color: AppColors.warning),
-                  ),
-                  const Text('Boros', style: TextStyle(color: AppColors.danger)),
-                ],
-              ),
+          CustomCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Contoh saldo', style: text.titleMedium),
+                const SizedBox(height: 8),
+                Text('Rp1.500.000', style: text.headlineMedium),
+                const SizedBox(height: 12),
+                const Text('Aman', style: TextStyle(color: AppColors.primary)),
+                const Text(
+                  'Mendekati batas',
+                  style: TextStyle(color: AppColors.warning),
+                ),
+                const Text('Boros', style: TextStyle(color: AppColors.danger)),
+              ],
             ),
           ),
           const SizedBox(height: 16),
-          const TextField(decoration: InputDecoration(labelText: 'Nominal')),
+          const CustomInput(label: 'Nominal', prefixText: 'Rp '),
           const SizedBox(height: 16),
-          FilledButton(onPressed: () {}, child: const Text('Simpan')),
+          CustomButton(label: 'Simpan', icon: Icons.check, onPressed: () {}),
+          const SizedBox(height: 12),
+          CustomButton(label: 'Hapus', isDanger: true, onPressed: () {}),
+          const EmptyState(
+            icon: Icons.receipt_long,
+            title: 'Belum ada transaksi',
+            message: 'Transaksi yang kamu catat akan muncul di sini.',
+          ),
         ],
       ),
     );
