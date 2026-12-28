@@ -1,9 +1,35 @@
 import 'package:flutter_mydompet/app.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('aplikasi terbuka dan menampilkan namanya', (tester) async {
-    await tester.pumpWidget(const DompetKosApp());
+  testWidgets('onboarding 3 halaman tampil lalu disimpan selesai', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+
+    await tester.pumpWidget(const DompetKosApp(showOnboarding: true));
+    expect(find.text('Uang kos lebih terarah'), findsOneWidget);
+
+    await tester.tap(find.text('Lanjut'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tahu jatah harianmu'), findsOneWidget);
+
+    await tester.tap(find.text('Lanjut'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tagihan tidak terlupa'), findsOneWidget);
+
+    await tester.tap(find.text('Mulai'));
+    await tester.pumpAndSettle();
     expect(find.text('DompetKos'), findsOneWidget);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('onboarding_done'), isTrue);
+  });
+
+  testWidgets('onboarding tidak tampil lagi setelah selesai', (tester) async {
+    await tester.pumpWidget(const DompetKosApp(showOnboarding: false));
+    expect(find.text('DompetKos'), findsOneWidget);
+    expect(find.text('Lewati'), findsNothing);
   });
 }

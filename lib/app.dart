@@ -7,9 +7,12 @@ import 'core/widgets/custom_button.dart';
 import 'core/widgets/custom_card.dart';
 import 'core/widgets/custom_input.dart';
 import 'core/widgets/empty_state.dart';
+import 'features/onboarding/screens/onboarding_screen.dart';
 
 class DompetKosApp extends StatelessWidget {
-  const DompetKosApp({super.key});
+  const DompetKosApp({super.key, required this.showOnboarding});
+
+  final bool showOnboarding;
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +20,9 @@ class DompetKosApp extends StatelessWidget {
       title: 'DompetKos',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
-      home: const _ThemePreview(),
+      home: showOnboarding
+          ? const OnboardingScreen(nextPage: _ThemePreview())
+          : const _ThemePreview(),
     );
   }
 }
