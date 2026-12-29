@@ -3,11 +3,15 @@ import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_card.dart';
+import '../../periods/models/period.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../../transactions/screens/add_transaction_screen.dart';
+import '../../transactions/screens/transaction_detail_screen.dart';
+import '../../transactions/widgets/transaction_tile.dart';
 
-/// Sementara berisi saldo saja, dilengkapi di tahap 13.
+/// Saldo, sisa hari, dan transaksi terakhir.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -16,6 +20,8 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  static const _recentCount = 5;
+
   @override
   void initState() {
     super.initState();
@@ -31,9 +37,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  void _openDetail(String id) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TransactionDetailScreen(id: id),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final balance = context.watch<TransactionProvider>().balance;
+    final provider = context.watch<TransactionProvider>();
+    final balance = provider.balance;
+    final period = provider.period;
+    final recent = provider.transactions.take(_recentCount);
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -48,7 +65,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       body: balance == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.all(24),
+              // Ruang bawah supaya baris terakhir tidak tertutup tombol.
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
               children: [
                 CustomCard(
                   child: Column(
@@ -68,8 +86,59 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ],
                   ),
                 ),
+                if (period != null) ...[
+                  const SizedBox(height: 16),
+                  _DaysLeftCard(period: period),
+                ],
+                const SizedBox(height: 24),
+                Text('Transaksi terakhir', style: text.titleMedium),
+                const SizedBox(height: 8),
+                if (recent.isEmpty)
+                  const Text(
+                    'Belum ada transaksi.',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
+                for (final transaction in recent)
+                  TransactionTile(
+                    transaction: transaction,
+                    categoryName:
+                        provider.categoryName(transaction.categoryId),
+                    onTap: () => _openDetail(transaction.id),
+                  ),
               ],
             ),
+    );
+  }
+}
+
+class _DaysLeftCard extends StatelessWidget {
+  const _DaysLeftCard({required this.period});
+
+  final Period period;
+
+  @override
+  Widget build(BuildContext context) {
+    final days = period.daysLeft(DateTime.now());
+    final title = switch (days) {
+      > 0 => '$days hari lagi',
+      0 => 'Hari ini',
+      _ => 'Lewat ${-days} hari',
+    };
+
+    return CustomCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Kiriman berikutnya',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 8),
+          Text(title, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text(DateFormatter.panjang(period.expectedEndDate)),
+        ],
+      ),
     );
   }
 }

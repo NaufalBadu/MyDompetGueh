@@ -3,6 +3,7 @@ import 'package:flutter_mydompet/app.dart';
 import 'package:flutter_mydompet/core/database/database_helper.dart';
 import 'package:flutter_mydompet/core/models/transaction_type.dart';
 import 'package:flutter_mydompet/core/utils/date_formatter.dart';
+import 'package:flutter_mydompet/features/dashboard/screens/dashboard_screen.dart';
 import 'package:flutter_mydompet/features/transactions/models/transaction_model.dart';
 import 'package:flutter_mydompet/features/transactions/providers/transaction_provider.dart';
 import 'package:flutter_mydompet/features/transactions/screens/transaction_detail_screen.dart';
@@ -49,6 +50,22 @@ Widget app({required bool showOnboarding}) =>
     );
 
 void main() {
+  testWidgets('beranda menampilkan saldo dan transaksi terakhir', (
+    tester,
+  ) async {
+    await DateFormatter.init();
+    await tester.pumpWidget(
+      ChangeNotifierProvider<TransactionProvider>(
+        create: (_) => DeleteSpyProvider(),
+        child: const MaterialApp(home: DashboardScreen()),
+      ),
+    );
+
+    expect(find.text('Rp1.500.000'), findsOneWidget);
+    expect(find.text('Transaksi terakhir'), findsOneWidget);
+    expect(find.text('-Rp25.000'), findsOneWidget);
+  });
+
   testWidgets('hapus transaksi meminta konfirmasi dulu', (tester) async {
     await DateFormatter.init();
     final provider = DeleteSpyProvider();

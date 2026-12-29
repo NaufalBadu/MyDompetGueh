@@ -12,6 +12,20 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 void main() {
   setUpAll(sqfliteFfiInit);
 
+  test('sisa hari sampai kiriman berikutnya', () {
+    final period = Period(
+      startDate: DateTime(2026, 12, 29),
+      expectedEndDate: DateTime(2027, 1, 29),
+      initialBalance: 1500000,
+      createdAt: DateTime(2026, 12, 29),
+    );
+
+    expect(period.daysLeft(DateTime(2026, 12, 29, 23, 59)), 31);
+    expect(period.daysLeft(DateTime(2027, 1, 28)), 1);
+    expect(period.daysLeft(DateTime(2027, 1, 29)), 0);
+    expect(period.daysLeft(DateTime(2027, 1, 31)), -2);
+  });
+
   test('saldo berubah sesuai nominal', () async {
     final folder = await Directory.systemTemp.createTemp('dompetkos_saldo');
     final helper = DatabaseHelper(

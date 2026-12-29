@@ -32,6 +32,20 @@ class Period {
   final PeriodStatus status;
   final DateTime createdAt;
 
+  /// Hari dari [today] sampai sebelum tanggal kiriman, hari ini ikut dihitung.
+  /// Nol berarti kiriman hari ini, negatif berarti tanggalnya sudah lewat.
+  int daysLeft(DateTime today) {
+    // Lewat UTC supaya jam tidak mempengaruhi selisih hari.
+    final end = DateTime.utc(
+      expectedEndDate.year,
+      expectedEndDate.month,
+      expectedEndDate.day,
+    );
+    return end
+        .difference(DateTime.utc(today.year, today.month, today.day))
+        .inDays;
+  }
+
   Map<String, Object?> toMap() => {
         'id': ?id,
         'start_date': DateFormatter.keDatabase(startDate),
