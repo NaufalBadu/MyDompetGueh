@@ -1,5 +1,7 @@
 import '../../../core/database/database_helper.dart';
 import '../../../core/database/database_tables.dart';
+import '../../../core/models/transaction_type.dart';
+import '../../transactions/models/transaction_model.dart';
 import '../models/bill.dart';
 
 class BillRepository {
@@ -38,6 +40,55 @@ class BillRepository {
       orderBy: 'due_date',
     );
     return rows.map(Bill.fromMap).toList();
+  }
+
+  /// Mencatat pengeluaran dan menandai lunas dalam satu transaksi database,
+  /// jadi keduanya berhasil atau keduanya batal.
+  Future<void> pay(
+    int billId, {
+    required String transactionId,
+    required DateTime paidAt,
+  }) async {
+    final db = await _helper.database;
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        Tables.bills,
+        where: 'id = ? AND status = ?',
+        whereArgs: [billId, BillStatus.unpaid.name],
+      );
+      if (rows.isEmpty) throw StateError('Tagihan sudah dibayar atau dihapus');
+      final bill = Bill.fromMap(rows.first);
+
+      final categories = await txn.query(
+        Tables.categories,
+        columns: ['id'],
+        where: 'name = ? AND type = ?',
+        whereArgs: ['Tagihan', TransactionType.expense.name],
+        limit: 1,
+      );
+
+      await txn.insert(
+        Tables.transactions,
+        TransactionModel(
+          id: transactionId,
+          periodId: bill.periodId,
+          categoryId: categories.single['id'] as int,
+          billId: billId,
+          type: TransactionType.expense,
+          amount: bill.amount,
+          date: paidAt,
+          note: bill.name,
+          createdAt: paidAt,
+          updatedAt: paidAt,
+        ).toMap(),
+      );
+      await txn.update(
+        Tables.bills,
+        {'status': BillStatus.paid.name, 'paid_at': paidAt.toIso8601String()},
+        where: 'id = ?',
+        whereArgs: [billId],
+      );
+    });
   }
 
   Future<int> unpaidTotal(int periodId) async {

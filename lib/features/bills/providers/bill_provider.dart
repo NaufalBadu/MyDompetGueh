@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/database/database_helper.dart';
 import '../../periods/models/period.dart';
@@ -69,6 +70,15 @@ class BillProvider extends ChangeNotifier {
         status: original.status,
         paidAt: original.paidAt,
       ),
+    );
+    await load();
+  }
+
+  Future<void> pay(Bill bill) async {
+    await _repository.pay(
+      bill.id!,
+      transactionId: const Uuid().v4(),
+      paidAt: DateTime.now(),
     );
     await load();
   }

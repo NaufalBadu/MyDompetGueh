@@ -6,6 +6,7 @@ import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_button.dart';
+import '../../bills/providers/bill_provider.dart';
 import '../models/transaction_model.dart';
 import '../providers/transaction_provider.dart';
 import 'add_transaction_screen.dart';
@@ -59,7 +60,12 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
 
     setState(() => _isDeleting = true);
     try {
-      await context.read<TransactionProvider>().delete(transaction.id);
+      final transactions = context.read<TransactionProvider>();
+      final bills =
+          transaction.billId == null ? null : context.read<BillProvider>();
+      await transactions.delete(transaction.id);
+      // Tagihannya kembali belum dibayar.
+      await bills?.load();
     } catch (_) {
       if (!mounted) return;
       setState(() => _isDeleting = false);

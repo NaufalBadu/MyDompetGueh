@@ -5,11 +5,12 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../transactions/providers/transaction_provider.dart';
 import '../models/bill.dart';
 import '../providers/bill_provider.dart';
 import 'bill_form_screen.dart';
 
-/// Daftar tagihan periode aktif. Pembayaran menyusul di tahap 15.
+/// Daftar tagihan periode aktif dan pembayarannya.
 class BillsScreen extends StatefulWidget {
   const BillsScreen({super.key});
 
@@ -18,6 +19,8 @@ class BillsScreen extends StatefulWidget {
 }
 
 class _BillsScreenState extends State<BillsScreen> {
+  bool _isPaying = false;
+
   @override
   void initState() {
     super.initState();
@@ -30,6 +33,49 @@ class _BillsScreenState extends State<BillsScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => BillFormScreen(bill: bill)),
     );
+  }
+
+  Future<void> _pay(Bill bill) async {
+    if (_isPaying) return;
+    final balance = context.read<TransactionProvider>().balance;
+    final isShort = balance != null && balance < bill.amount;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Bayar tagihan?'),
+        content: Text(
+          '${bill.name} sebesar ${CurrencyFormatter.format(bill.amount)} '
+          'akan dicatat sebagai pengeluaran.'
+          '${isShort ? '\n\nSaldo tidak cukup dan akan menjadi minus.' : ''}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Bayar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final bills = context.read<BillProvider>();
+    final transactions = context.read<TransactionProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _isPaying = true);
+    var message = '${bill.name} sudah lunas.';
+    try {
+      await bills.pay(bill);
+      await transactions.load();
+    } catch (_) {
+      message = 'Gagal membayar, coba lagi.';
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+    if (mounted) setState(() => _isPaying = false);
   }
 
   @override
@@ -82,11 +128,22 @@ class _BillsScreenState extends State<BillsScreen> {
         color: color,
       ),
       title: Text(bill.name),
-      subtitle: Text(note, style: TextStyle(color: color)),
-      trailing: Text(
-        CurrencyFormatter.format(bill.amount),
-        style: const TextStyle(fontWeight: FontWeight.w600),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            CurrencyFormatter.format(bill.amount),
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          Text(note, style: TextStyle(color: color)),
+        ],
       ),
+      trailing: isPaid
+          ? null
+          : OutlinedButton(
+              onPressed: _isPaying ? null : () => _pay(bill),
+              child: const Text('Bayar'),
+            ),
     );
   }
 }

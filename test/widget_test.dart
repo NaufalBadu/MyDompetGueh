@@ -3,7 +3,9 @@ import 'package:flutter_mydompet/app.dart';
 import 'package:flutter_mydompet/core/database/database_helper.dart';
 import 'package:flutter_mydompet/core/models/transaction_type.dart';
 import 'package:flutter_mydompet/core/utils/date_formatter.dart';
+import 'package:flutter_mydompet/features/bills/models/bill.dart';
 import 'package:flutter_mydompet/features/bills/providers/bill_provider.dart';
+import 'package:flutter_mydompet/features/bills/screens/bills_screen.dart';
 import 'package:flutter_mydompet/features/dashboard/screens/dashboard_screen.dart';
 import 'package:flutter_mydompet/features/periods/models/period.dart';
 import 'package:flutter_mydompet/features/transactions/models/transaction_model.dart';
@@ -74,7 +76,43 @@ Widget app({required bool showOnboarding}) => MultiProvider(
       child: DompetKosApp(showOnboarding: showOnboarding),
     );
 
+class UnpaidBillProvider extends FakeBillProvider {
+  @override
+  List<Bill> get bills => [
+        Bill(
+          id: 1,
+          periodId: 1,
+          name: 'Kos',
+          amount: 500000,
+          dueDate: DateTime(2027, 1, 10),
+        ),
+      ];
+}
+
 void main() {
+  testWidgets('tombol Bayar meminta konfirmasi', (tester) async {
+    await DateFormatter.init();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<TransactionProvider>(
+            create: (_) => FakeTransactionProvider(),
+          ),
+          ChangeNotifierProvider<BillProvider>(
+            create: (_) => UnpaidBillProvider(),
+          ),
+        ],
+        child: const MaterialApp(home: BillsScreen()),
+      ),
+    );
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Bayar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bayar tagihan?'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('formulir tagihan terbuka dari menu Tagihan', (tester) async {
     await tester.pumpWidget(app(showOnboarding: false));
     await tester.tap(find.widgetWithText(NavigationDestination, 'Tagihan'));
