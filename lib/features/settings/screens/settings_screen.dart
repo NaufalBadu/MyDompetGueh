@@ -2,15 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/constants/app_colors.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_card.dart';
+import '../../../navigation/main_navigation.dart';
 import '../../bills/providers/bill_provider.dart';
+import '../../onboarding/screens/setup_screen.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../services/backup_service.dart';
 import '../services/csv_export.dart';
+import '../services/data_reset_service.dart';
 import '../services/file_service.dart';
 import '../widgets/name_dialog.dart';
+import '../widgets/wipe_dialog.dart';
 import 'category_screen.dart';
 
 /// Profil dan pengelolaan data.
@@ -134,6 +139,61 @@ class SettingsScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _wipe(BuildContext context) async {
+    final transactions = context.read<TransactionProvider>();
+    final bills = context.read<BillProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+
+    final first = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Hapus seluruh data?'),
+        content: const Text(
+          'Nama, periode, transaksi, tagihan, dan kategori buatanmu akan '
+          'hilang dan tidak bisa dikembalikan. Cadangkan dulu kalau masih '
+          'diperlukan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: const Text('Lanjut'),
+          ),
+        ],
+      ),
+    );
+    if (first != true || !context.mounted) return;
+
+    final second = await showDialog<bool>(
+      context: context,
+      builder: (_) => const WipeDialog(),
+    );
+    if (second != true) return;
+
+    try {
+      await DataResetService(DatabaseHelper.instance).wipe();
+      // Supaya angka lama tidak sempat tampil lagi.
+      await transactions.load();
+      await bills.load();
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Gagal menghapus data.')),
+      );
+      return;
+    }
+    // Kembali ke pengaturan awal tanpa bisa mundur ke halaman lama.
+    await navigator.pushAndRemoveUntil(
+      MaterialPageRoute<void>(
+        builder: (_) => const SetupScreen(nextPage: MainNavigation()),
+      ),
+      (_) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final name = context.watch<TransactionProvider>().userName;
@@ -193,6 +253,19 @@ class SettingsScreen extends StatelessWidget {
               leading: Icon(Icons.restore),
               title: Text('Pulihkan data'),
               subtitle: Text('Ganti data dengan isi file cadangan'),
+            ),
+          ),
+          const SizedBox(height: 24),
+          CustomCard(
+            padding: EdgeInsets.zero,
+            onTap: () => _wipe(context),
+            child: const ListTile(
+              leading: Icon(Icons.delete_forever, color: AppColors.danger),
+              title: Text(
+                'Hapus seluruh data',
+                style: TextStyle(color: AppColors.danger),
+              ),
+              subtitle: Text('Mulai lagi dari pengaturan awal'),
             ),
           ),
         ],

@@ -103,10 +103,11 @@ abstract final class DatabaseMigrations {
       )
     ''');
 
-    await _seedCategories(db);
+    await seedCategories(db);
   }
 
-  static Future<void> _seedCategories(Database db) async {
+  /// Dipakai juga setelah seluruh data dihapus.
+  static Future<void> seedCategories(DatabaseExecutor db) async {
     // nama, ikon, warna, jenis
     const defaults = [
       ['Makan & Minum', 'restaurant', '#62D99B', 'expense'],
