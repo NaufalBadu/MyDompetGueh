@@ -46,6 +46,33 @@ void main() {
     await tambah(TransactionType.income, 100000);
     expect(provider.balance, 1575000);
 
+    final lama = provider.transactions
+        .firstWhere((t) => t.type == TransactionType.expense);
+    await provider.update(
+      lama,
+      type: lama.type,
+      amount: 40000,
+      categoryId: lama.categoryId,
+      date: lama.date,
+      note: 'makan siang',
+    );
+    expect(provider.balance, 1560000);
+    expect(provider.find(lama.id)!.note, 'makan siang');
+
+    await provider.update(
+      provider.find(lama.id)!,
+      type: lama.type,
+      amount: 40000,
+      categoryId: lama.categoryId,
+      date: lama.date,
+      note: '',
+    );
+    expect(provider.find(lama.id)!.note, isNull);
+
+    await provider.delete(lama.id);
+    expect(provider.balance, 1600000);
+    expect(provider.find(lama.id), isNull);
+
     await helper.close();
     await folder.delete(recursive: true);
   });

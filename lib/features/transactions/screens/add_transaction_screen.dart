@@ -7,11 +7,15 @@ import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_input.dart';
 import '../models/category_model.dart';
+import '../models/transaction_model.dart';
 import '../providers/transaction_provider.dart';
 
-/// Formulir tambah pengeluaran atau pemasukan.
+/// Formulir tambah atau edit transaksi.
 class AddTransactionScreen extends StatefulWidget {
-  const AddTransactionScreen({super.key});
+  const AddTransactionScreen({super.key, this.transaction});
+
+  /// Diisi saat mengedit. Null berarti transaksi baru.
+  final TransactionModel? transaction;
 
   @override
   State<AddTransactionScreen> createState() => _AddTransactionScreenState();
@@ -36,6 +40,14 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   @override
   void initState() {
     super.initState();
+    final old = widget.transaction;
+    if (old != null) {
+      _type = old.type;
+      _categoryId = old.categoryId;
+      _date = old.date;
+      _amount.text = CurrencyFormatter.formatAngka(old.amount);
+      _note.text = old.note ?? '';
+    }
     _dateText.text = DateFormatter.panjang(_date);
     _loadCategories();
   }
@@ -86,13 +98,26 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     setState(() => _isSaving = true);
 
     try {
-      await _provider.add(
-        type: _type,
-        amount: CurrencyFormatter.parse(_amount.text)!,
-        categoryId: _categoryId!,
-        date: _date,
-        note: _note.text,
-      );
+      final amount = CurrencyFormatter.parse(_amount.text)!;
+      final old = widget.transaction;
+      if (old == null) {
+        await _provider.add(
+          type: _type,
+          amount: amount,
+          categoryId: _categoryId!,
+          date: _date,
+          note: _note.text,
+        );
+      } else {
+        await _provider.update(
+          old,
+          type: _type,
+          amount: amount,
+          categoryId: _categoryId!,
+          date: _date,
+          note: _note.text,
+        );
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() => _isSaving = false);
@@ -117,7 +142,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     const gap = SizedBox(height: 16);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Tambah Transaksi')),
+      appBar: AppBar(
+        title: Text(
+          widget.transaction == null ? 'Tambah Transaksi' : 'Edit Transaksi',
+        ),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -140,7 +169,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     ),
                   ],
                   selected: {_type},
-                  onSelectionChanged: (value) => _changeType(value.first),
+                  // Pembayaran tagihan selalu berupa pengeluaran.
+                  onSelectionChanged: widget.transaction?.billId != null
+                      ? null
+                      : (value) => _changeType(value.first),
                 ),
                 gap,
                 CustomInput(

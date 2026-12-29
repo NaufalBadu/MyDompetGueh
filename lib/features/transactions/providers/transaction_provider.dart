@@ -10,7 +10,7 @@ import '../models/transaction_model.dart';
 import '../repositories/category_repository.dart';
 import '../repositories/transaction_repository.dart';
 
-/// Saldo periode aktif dan penambahan transaksi.
+/// Saldo dan transaksi periode aktif.
 class TransactionProvider extends ChangeNotifier {
   TransactionProvider(DatabaseHelper helper)
       : _periods = PeriodRepository(helper),
@@ -23,11 +23,25 @@ class TransactionProvider extends ChangeNotifier {
 
   Period? _period;
   int? _balance;
+  List<TransactionModel> _list = const [];
+  Map<int, String> _categoryNames = const {};
 
   Period? get period => _period;
 
   /// Null selama belum dimuat atau belum ada periode aktif.
   int? get balance => _balance;
+
+  /// Terbaru lebih dulu.
+  List<TransactionModel> get transactions => _list;
+
+  String categoryName(int id) => _categoryNames[id] ?? 'Lainnya';
+
+  TransactionModel? find(String id) {
+    for (final transaction in transactions) {
+      if (transaction.id == id) return transaction;
+    }
+    return null;
+  }
 
   /// Saldo = saldo awal + pemasukan - pengeluaran.
   Future<void> load() async {
@@ -40,6 +54,16 @@ class TransactionProvider extends ChangeNotifier {
           await _transactions.total(period.id!, TransactionType.expense);
       balance = period.initialBalance + income - expense;
     }
+    final list = period == null
+        ? <TransactionModel>[]
+        : await _transactions.getByPeriod(period.id!);
+    final names = <int, String>{
+      for (final type in TransactionType.values)
+        for (final category in await _categories.getByType(type))
+          category.id!: category.name,
+    };
+    _list = list;
+    _categoryNames = names;
     _period = period;
     _balance = balance;
     notifyListeners();
@@ -73,6 +97,39 @@ class TransactionProvider extends ChangeNotifier {
         updatedAt: now,
       ),
     );
+    await load();
+  }
+
+  /// Id, periode, dan tagihan transaksi lama dipertahankan.
+  Future<void> update(
+    TransactionModel original, {
+    required TransactionType type,
+    required int amount,
+    required int categoryId,
+    required DateTime date,
+    String? note,
+  }) async {
+    final trimmed = note?.trim() ?? '';
+    await _transactions.update(
+      TransactionModel(
+        id: original.id,
+        periodId: original.periodId,
+        categoryId: categoryId,
+        billId: original.billId,
+        type: type,
+        amount: amount,
+        date: date,
+        // Bukan copyWith, supaya catatan bisa dikosongkan.
+        note: trimmed.isEmpty ? null : trimmed,
+        createdAt: original.createdAt,
+        updatedAt: DateTime.now(),
+      ),
+    );
+    await load();
+  }
+
+  Future<void> delete(String id) async {
+    await _transactions.delete(id);
     await load();
   }
 }

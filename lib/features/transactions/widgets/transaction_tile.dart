@@ -1,0 +1,42 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/constants/app_colors.dart';
+import '../../../core/models/transaction_type.dart';
+import '../../../core/utils/currency_formatter.dart';
+import '../../../core/utils/date_formatter.dart';
+import '../models/transaction_model.dart';
+
+/// Satu baris transaksi.
+class TransactionTile extends StatelessWidget {
+  const TransactionTile({
+    super.key,
+    required this.transaction,
+    required this.categoryName,
+    this.onTap,
+  });
+
+  final TransactionModel transaction;
+  final String categoryName;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isIncome = transaction.type == TransactionType.income;
+    final color = isIncome ? AppColors.primary : AppColors.danger;
+
+    return ListTile(
+      onTap: onTap,
+      leading: Icon(
+        isIncome ? Icons.arrow_downward : Icons.arrow_upward,
+        color: color,
+      ),
+      title: Text(categoryName),
+      subtitle: Text(DateFormatter.pendek(transaction.date)),
+      trailing: Text(
+        '${isIncome ? '+' : '-'}'
+        '${CurrencyFormatter.format(transaction.amount)}',
+        style: TextStyle(color: color, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
