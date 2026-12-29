@@ -8,6 +8,7 @@ import '../../../core/widgets/custom_card.dart';
 import '../../bills/providers/bill_provider.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../services/backup_service.dart';
+import '../services/csv_export.dart';
 import '../services/file_service.dart';
 import '../widgets/name_dialog.dart';
 import 'category_screen.dart';
@@ -52,6 +53,34 @@ class SettingsScreen extends StatelessWidget {
       show('Fitur ini hanya tersedia di Android.');
     } catch (_) {
       show('Gagal membuat cadangan.');
+    }
+  }
+
+  Future<void> _exportCsv(BuildContext context) async {
+    final provider = context.read<TransactionProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    void show(String message) =>
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+
+    if (provider.allTransactions.isEmpty) {
+      show('Belum ada transaksi untuk diekspor.');
+      return;
+    }
+    try {
+      final today = DateFormatter.keDatabase(DateTime.now());
+      final saved = await const FileService().save(
+        name: 'dompetkos-transaksi-$today.csv',
+        mime: 'text/csv',
+        content: transactionsToCsv(
+          provider.allTransactions,
+          categoryName: provider.categoryName,
+        ),
+      );
+      if (saved) show('File CSV tersimpan.');
+    } on MissingPluginException {
+      show('Fitur ini hanya tersedia di Android.');
+    } catch (_) {
+      show('Gagal mengekspor data.');
     }
   }
 
@@ -144,6 +173,16 @@ class SettingsScreen extends StatelessWidget {
               leading: Icon(Icons.save_alt),
               title: Text('Cadangkan data'),
               subtitle: Text('Simpan semua data ke file JSON'),
+            ),
+          ),
+          const SizedBox(height: 12),
+          CustomCard(
+            padding: EdgeInsets.zero,
+            onTap: () => _exportCsv(context),
+            child: const ListTile(
+              leading: Icon(Icons.table_chart_outlined),
+              title: Text('Ekspor CSV'),
+              subtitle: Text('Semua transaksi, untuk dibuka di spreadsheet'),
             ),
           ),
           const SizedBox(height: 12),
