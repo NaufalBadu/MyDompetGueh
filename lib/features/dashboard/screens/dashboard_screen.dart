@@ -10,6 +10,7 @@ import '../../../core/widgets/custom_card.dart';
 import '../../bills/models/bill.dart';
 import '../../bills/providers/bill_provider.dart';
 import '../../periods/models/period.dart';
+import '../../periods/screens/new_period_screen.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../../transactions/screens/add_transaction_screen.dart';
 import '../../transactions/screens/transaction_detail_screen.dart';
@@ -177,6 +178,16 @@ class _DaysLeftCard extends StatelessWidget {
           Text(title, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(DateFormatter.panjang(period.expectedEndDate)),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const NewPeriodScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.autorenew),
+            label: const Text('Mulai periode baru'),
+          ),
         ],
       ),
     );

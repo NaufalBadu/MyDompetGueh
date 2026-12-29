@@ -86,6 +86,28 @@ class TransactionProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// [today] hanya diisi saat testing.
+  Future<void> startNewPeriod({
+    required int income,
+    required DateTime endDate,
+    int? expectedIncome,
+    DateTime? today,
+  }) async {
+    final period = _period;
+    if (period == null) throw StateError('Belum ada periode aktif');
+
+    final now = today ?? DateTime.now();
+    await _periods.startNew(
+      period.id!,
+      startDate: DateTime(now.year, now.month, now.day),
+      endDate: endDate,
+      income: income,
+      expectedIncome: expectedIncome,
+      createdAt: now,
+    );
+    await load();
+  }
+
   Future<List<CategoryModel>> categories(TransactionType type) =>
       _categories.getByType(type);
 
