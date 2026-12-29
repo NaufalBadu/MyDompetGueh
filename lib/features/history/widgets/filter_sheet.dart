@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/models/transaction_type.dart';
+import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/custom_button.dart';
+import '../../transactions/providers/transaction_provider.dart';
+import '../services/transaction_filter.dart';
+
+/// Lembar pilihan filter. Ditutup dengan hasil filter yang baru.
+class FilterSheet extends StatefulWidget {
+  const FilterSheet({super.key, required this.provider, required this.initial});
+
+  final TransactionProvider provider;
+  final TransactionFilter initial;
+
+  @override
+  State<FilterSheet> createState() => _FilterSheetState();
+}
+
+class _FilterSheetState extends State<FilterSheet> {
+  late TransactionType? _type = widget.initial.type;
+  late int? _categoryId = widget.initial.categoryId;
+  late int? _periodId = widget.initial.periodId;
+  late DateTimeRange? _range = widget.initial.from == null
+      ? null
+      : DateTimeRange(start: widget.initial.from!, end: widget.initial.to!);
+
+  Future<void> _pickRange() async {
+    final picked = await showDateRangePicker(
+      context: context,
+      initialDateRange: _range,
+      firstDate: DateTime(2020),
+      lastDate: DateUtils.dateOnly(DateTime.now()),
+      helpText: 'Rentang tanggal',
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _range = picked);
+  }
+
+  void _apply() {
+    Navigator.of(context).pop(
+      TransactionFilter(
+        type: _type,
+        categoryId: _categoryId,
+        from: _range?.start,
+        to: _range?.end,
+        periodId: _periodId,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const gap = SizedBox(height: 16);
+    final activeId = widget.provider.period?.id;
+    final categories = widget.provider.allCategories
+        .where((c) => _type == null || c.type == _type);
+    final range = _range;
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Filter', style: Theme.of(context).textTheme.titleLarge),
+            gap,
+            SegmentedButton<TransactionType?>(
+              segments: const [
+                ButtonSegment(value: null, label: Text('Semua')),
+                ButtonSegment(
+                  value: TransactionType.expense,
+                  label: Text('Keluar'),
+                ),
+                ButtonSegment(
+                  value: TransactionType.income,
+                  label: Text('Masuk'),
+                ),
+              ],
+              selected: {_type},
+              onSelectionChanged: (value) => setState(() {
+                _type = value.first;
+                // Kategori lama bisa berbeda jenis.
+                _categoryId = null;
+              }),
+            ),
+            gap,
+            DropdownButtonFormField<int?>(
+              key: ValueKey(_type),
+              initialValue: _categoryId,
+              decoration: const InputDecoration(labelText: 'Kategori'),
+              items: [
+                const DropdownMenuItem(child: Text('Semua kategori')),
+                for (final category in categories)
+                  DropdownMenuItem(
+                    value: category.id,
+                    child: Text(
+                      // "Lainnya" ada di dua jenis.
+                      _type == null && category.type == TransactionType.income
+                          ? '${category.name} (masuk)'
+                          : category.name,
+                    ),
+                  ),
+              ],
+              onChanged: (value) => _categoryId = value,
+            ),
+            gap,
+            DropdownButtonFormField<int?>(
+              initialValue: _periodId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Periode'),
+              items: [
+                const DropdownMenuItem(child: Text('Periode berjalan')),
+                const DropdownMenuItem(
+                  value: TransactionFilter.allPeriods,
+                  child: Text('Semua periode'),
+                ),
+                for (final period in widget.provider.periods)
+                  if (period.id != activeId)
+                    DropdownMenuItem(
+                      value: period.id,
+                      child: Text(
+                        '${DateFormatter.pendek(period.startDate)} - '
+                        '${DateFormatter.pendek(period.expectedEndDate)}',
+                      ),
+                    ),
+              ],
+              onChanged: (value) => _periodId = value,
+            ),
+            gap,
+            OutlinedButton.icon(
+              onPressed: _pickRange,
+              icon: const Icon(Icons.date_range),
+              label: Text(
+                range == null
+                    ? 'Semua tanggal'
+                    : '${DateFormatter.pendek(range.start)} - '
+                        '${DateFormatter.pendek(range.end)}',
+              ),
+            ),
+            if (range != null)
+              TextButton(
+                onPressed: () => setState(() => _range = null),
+                child: const Text('Hapus rentang tanggal'),
+              ),
+            const SizedBox(height: 24),
+            CustomButton(label: 'Terapkan', onPressed: _apply),
+            TextButton(
+              onPressed: () =>
+                  Navigator.of(context).pop(const TransactionFilter()),
+              child: const Text('Reset filter'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

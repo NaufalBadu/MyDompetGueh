@@ -61,6 +61,16 @@ class TransactionRepository {
     return rows.map(TransactionModel.fromMap).toList();
   }
 
+  /// Semua periode, terbaru lebih dulu.
+  Future<List<TransactionModel>> getAll() async {
+    final db = await _helper.database;
+    final rows = await db.query(
+      Tables.transactions,
+      orderBy: 'date DESC, created_at DESC',
+    );
+    return rows.map(TransactionModel.fromMap).toList();
+  }
+
   Future<int> total(int periodId, TransactionType type) async {
     final db = await _helper.database;
     final rows = await db.rawQuery(

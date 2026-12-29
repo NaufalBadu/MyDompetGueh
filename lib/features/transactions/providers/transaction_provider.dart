@@ -24,7 +24,9 @@ class TransactionProvider extends ChangeNotifier {
   Period? _period;
   int? _balance;
   List<TransactionModel> _list = const [];
-  Map<int, String> _categoryNames = const {};
+  List<TransactionModel> _allList = const [];
+  List<Period> _periodList = const [];
+  List<CategoryModel> _categoryList = const [];
 
   Period? get period => _period;
 
@@ -34,7 +36,19 @@ class TransactionProvider extends ChangeNotifier {
   /// Terbaru lebih dulu.
   List<TransactionModel> get transactions => _list;
 
-  String categoryName(int id) => _categoryNames[id] ?? 'Lainnya';
+  /// Transaksi semua periode, untuk filter Riwayat.
+  List<TransactionModel> get allTransactions => _allList;
+
+  List<Period> get periods => _periodList;
+
+  List<CategoryModel> get allCategories => _categoryList;
+
+  String categoryName(int id) {
+    for (final category in _categoryList) {
+      if (category.id == id) return category.name;
+    }
+    return 'Lainnya';
+  }
 
   TransactionModel? find(String id) {
     for (final transaction in transactions) {
@@ -57,13 +71,16 @@ class TransactionProvider extends ChangeNotifier {
     final list = period == null
         ? <TransactionModel>[]
         : await _transactions.getByPeriod(period.id!);
-    final names = <int, String>{
+    final categoryList = [
       for (final type in TransactionType.values)
-        for (final category in await _categories.getByType(type))
-          category.id!: category.name,
-    };
+        ...await _categories.getByType(type),
+    ];
+    final allList = await _transactions.getAll();
+    final periodList = await _periods.getAll();
     _list = list;
-    _categoryNames = names;
+    _allList = allList;
+    _periodList = periodList;
+    _categoryList = categoryList;
     _period = period;
     _balance = balance;
     notifyListeners();

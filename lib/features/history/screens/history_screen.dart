@@ -8,9 +8,11 @@ import '../../transactions/models/transaction_model.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../../transactions/screens/transaction_detail_screen.dart';
 import '../../transactions/widgets/transaction_tile.dart';
+import '../services/transaction_filter.dart';
 import '../services/transaction_search.dart';
+import '../widgets/filter_sheet.dart';
 
-/// Transaksi periode aktif, dikelompokkan per tanggal, dengan pencarian.
+/// Transaksi per tanggal, dengan pencarian dan filter.
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
 
@@ -20,6 +22,7 @@ class HistoryScreen extends StatefulWidget {
 
 class _HistoryScreenState extends State<HistoryScreen> {
   final _search = TextEditingController();
+  TransactionFilter _filter = const TransactionFilter();
 
   @override
   void dispose() {
@@ -36,6 +39,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
+  Future<void> _openFilter(TransactionProvider provider) async {
+    FocusScope.of(context).unfocus();
+    final result = await showModalBottomSheet<TransactionFilter>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => FilterSheet(provider: provider, initial: _filter),
+    );
+    // Null kalau ditutup tanpa menerapkan.
+    if (result == null || !mounted) return;
+    setState(() => _filter = result);
+  }
+
   String _dateLabel(DateTime date) {
     final today = DateUtils.dateOnly(DateTime.now());
     if (DateUtils.isSameDay(date, today)) return 'Hari ini';
@@ -48,11 +63,27 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TransactionProvider>();
-    final all = provider.transactions;
+    // Belum ada apa-apa, dan tidak ada periode lama untuk dilihat.
+    final isEmpty =
+        provider.transactions.isEmpty && provider.periods.length <= 1;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Riwayat')),
-      body: all.isEmpty
+      appBar: AppBar(
+        title: const Text('Riwayat'),
+        actions: [
+          if (!isEmpty)
+            IconButton(
+              tooltip: 'Filter',
+              onPressed: () => _openFilter(provider),
+              icon: Badge(
+                isLabelVisible: _filter.count > 0,
+                label: Text('${_filter.count}'),
+                child: const Icon(Icons.filter_list),
+              ),
+            ),
+        ],
+      ),
+      body: isEmpty
           ? const EmptyState(
               icon: Icons.receipt_long,
               title: 'Belum ada transaksi',
@@ -78,6 +109,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                   ),
                 ),
+                if (_filter.count > 0)
+                  TextButton.icon(
+                    onPressed: () =>
+                        setState(() => _filter = const TransactionFilter()),
+                    icon: const Icon(Icons.filter_list_off),
+                    label: Text('Reset ${_filter.count} filter'),
+                  ),
                 Expanded(child: _results(provider)),
               ],
             ),
@@ -85,8 +123,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _results(TransactionProvider provider) {
+    final source = _filter.periodId == null
+        ? provider.transactions
+        : provider.allTransactions;
     final found = searchTransactions(
-      provider.transactions,
+      _filter.apply(source),
       _search.text,
       categoryName: provider.categoryName,
     );
@@ -96,7 +137,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         child: EmptyState(
           icon: Icons.search_off,
           title: 'Tidak ditemukan',
-          message: 'Coba kata atau nominal lain.',
+          message: 'Coba kata lain atau ubah filternya.',
         ),
       );
     }
@@ -119,7 +160,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
               categoryName: provider.categoryName(transaction.categoryId),
               subtitle: transaction.note,
               showDate: false,
-              onTap: () => _openDetail(transaction.id),
+              // Periode lama hanya bisa dilihat, datanya tidak diubah.
+              onTap: transaction.periodId == provider.period?.id
+                  ? () => _openDetail(transaction.id)
+                  : null,
             ),
           ],
         );

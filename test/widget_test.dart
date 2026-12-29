@@ -94,6 +94,29 @@ class UnpaidBillProvider extends FakeBillProvider {
 }
 
 void main() {
+  testWidgets('filter jenis diterapkan lalu di-reset', (tester) async {
+    await DateFormatter.init();
+    await tester.pumpWidget(
+      ChangeNotifierProvider<TransactionProvider>(
+        create: (_) => DeleteSpyProvider(),
+        child: const MaterialApp(home: HistoryScreen()),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Filter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Masuk'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Terapkan'));
+    await tester.tap(find.text('Terapkan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tidak ditemukan'), findsOneWidget);
+
+    await tester.tap(find.text('Reset 1 filter'));
+    await tester.pump();
+    expect(find.text('-Rp25.000'), findsOneWidget);
+  });
+
   testWidgets('pencarian di Riwayat menyaring transaksi', (tester) async {
     await DateFormatter.init();
     await tester.pumpWidget(

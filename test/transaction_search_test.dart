@@ -1,4 +1,5 @@
 import 'package:flutter_mydompet/core/models/transaction_type.dart';
+import 'package:flutter_mydompet/features/history/services/transaction_filter.dart';
 import 'package:flutter_mydompet/features/history/services/transaction_search.dart';
 import 'package:flutter_mydompet/features/transactions/models/transaction_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +29,28 @@ void main() {
         query,
         categoryName: (id) => id == 1 ? 'Makan & Minum' : 'Transportasi',
       ).map((t) => t.id).toList();
+
+  test('filter bisa digabung', () {
+    List<String> saring(TransactionFilter filter) =>
+        filter.apply(data).map((t) => t.id).toList();
+
+    expect(saring(const TransactionFilter()), ['a', 'b', 'c']);
+    expect(
+      saring(
+        TransactionFilter(
+          type: TransactionType.expense,
+          categoryId: 1,
+          from: DateTime(2026, 12, 29),
+          to: DateTime(2026, 12, 29),
+          periodId: 1,
+        ),
+      ),
+      ['a', 'c'],
+    );
+    expect(saring(const TransactionFilter(type: TransactionType.income)), []);
+    expect(saring(TransactionFilter(to: DateTime(2026, 12, 28))), []);
+    expect(saring(const TransactionFilter(periodId: 2)), []);
+  });
 
   test('cari berdasarkan kategori, catatan, dan nominal', () {
     expect(cari(''), ['a', 'b', 'c']);
