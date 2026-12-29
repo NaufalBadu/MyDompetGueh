@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/models/transaction_type.dart';
+import '../../../core/utils/currency_formatter.dart';
+import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/custom_button.dart';
+import '../../../core/widgets/custom_input.dart';
+import '../models/category_model.dart';
+import '../providers/transaction_provider.dart';
+
+/// Formulir tambah pengeluaran atau pemasukan.
+class AddTransactionScreen extends StatefulWidget {
+  const AddTransactionScreen({super.key});
+
+  @override
+  State<AddTransactionScreen> createState() => _AddTransactionScreenState();
+}
+
+class _AddTransactionScreenState extends State<AddTransactionScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _amount = TextEditingController();
+  final _note = TextEditingController();
+  final _dateText = TextEditingController();
+
+  late final TransactionProvider _provider =
+      context.read<TransactionProvider>();
+  late final DateTime _today = DateUtils.dateOnly(DateTime.now());
+  late DateTime _date = _today;
+
+  TransactionType _type = TransactionType.expense;
+  List<CategoryModel> _categories = const [];
+  int? _categoryId;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _dateText.text = DateFormatter.panjang(_date);
+    _loadCategories();
+  }
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _note.dispose();
+    _dateText.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadCategories() async {
+    final type = _type;
+    final categories = await _provider.categories(type);
+    // Abaikan hasil lama kalau jenisnya sudah diganti.
+    if (!mounted || type != _type) return;
+    setState(() => _categories = categories);
+  }
+
+  void _changeType(TransactionType type) {
+    setState(() {
+      _type = type;
+      _categories = const [];
+      _categoryId = null;
+    });
+    _loadCategories();
+  }
+
+  Future<void> _pickDate() async {
+    // Hanya tanggal di dalam periode yang sedang berjalan.
+    final start = _provider.period?.startDate ?? _today;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: start.isAfter(_today) ? _today : start,
+      lastDate: _today,
+      helpText: 'Tanggal transaksi',
+    );
+    if (picked == null || !mounted) return;
+
+    setState(() => _date = picked);
+    _dateText.text = DateFormatter.panjang(picked);
+  }
+
+  Future<void> _submit() async {
+    if (_isSaving || !_formKey.currentState!.validate()) return;
+    setState(() => _isSaving = true);
+
+    try {
+      await _provider.add(
+        type: _type,
+        amount: CurrencyFormatter.parse(_amount.text)!,
+        categoryId: _categoryId!,
+        date: _date,
+        note: _note.text,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gagal menyimpan, coba lagi.')),
+      );
+      return;
+    }
+    if (!mounted) return;
+    Navigator.of(context).pop();
+  }
+
+  static String? _validateAmount(String? value) {
+    final amount = CurrencyFormatter.parse(value ?? '');
+    if (amount == null) return 'Nominal wajib diisi';
+    if (amount <= 0) return 'Nominal harus lebih dari Rp0';
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const gap = SizedBox(height: 16);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Tambah Transaksi')),
+      body: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SegmentedButton<TransactionType>(
+                  segments: const [
+                    ButtonSegment(
+                      value: TransactionType.expense,
+                      label: Text('Pengeluaran'),
+                      icon: Icon(Icons.arrow_upward),
+                    ),
+                    ButtonSegment(
+                      value: TransactionType.income,
+                      label: Text('Pemasukan'),
+                      icon: Icon(Icons.arrow_downward),
+                    ),
+                  ],
+                  selected: {_type},
+                  onSelectionChanged: (value) => _changeType(value.first),
+                ),
+                gap,
+                CustomInput(
+                  label: 'Nominal',
+                  controller: _amount,
+                  prefixText: 'Rp ',
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [RupiahInputFormatter()],
+                  validator: _validateAmount,
+                ),
+                gap,
+                // Key per jenis supaya pilihan lama tidak terbawa.
+                DropdownButtonFormField<int>(
+                  key: ValueKey(_type),
+                  initialValue: _categoryId,
+                  decoration: const InputDecoration(labelText: 'Kategori'),
+                  items: [
+                    for (final category in _categories)
+                      DropdownMenuItem(
+                        value: category.id,
+                        child: Text(category.name),
+                      ),
+                  ],
+                  onChanged: (value) => _categoryId = value,
+                  validator: (value) =>
+                      value == null ? 'Pilih kategori' : null,
+                ),
+                gap,
+                CustomInput(
+                  label: 'Tanggal',
+                  controller: _dateText,
+                  readOnly: true,
+                  onTap: _pickDate,
+                ),
+                gap,
+                CustomInput(
+                  label: 'Catatan (opsional)',
+                  controller: _note,
+                  maxLines: 2,
+                ),
+                const SizedBox(height: 24),
+                CustomButton(
+                  label: 'Simpan',
+                  isLoading: _isSaving,
+                  onPressed: _submit,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
