@@ -19,7 +19,11 @@ class FilterSheet extends StatefulWidget {
 
 class _FilterSheetState extends State<FilterSheet> {
   late TransactionType? _type = widget.initial.type;
-  late int? _categoryId = widget.initial.categoryId;
+  // Kategori di filter lama bisa sudah dihapus.
+  late int? _categoryId = widget.provider.allCategories
+          .any((c) => c.id == widget.initial.categoryId)
+      ? widget.initial.categoryId
+      : null;
   late int? _periodId = widget.initial.periodId;
   late DateTimeRange? _range = widget.initial.from == null
       ? null

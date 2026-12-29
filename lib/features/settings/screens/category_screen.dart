@@ -1,0 +1,155 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/constants/app_colors.dart';
+import '../../../core/models/transaction_type.dart';
+import '../../../core/utils/hex_color.dart';
+import '../../transactions/models/category_model.dart';
+import '../../transactions/providers/transaction_provider.dart';
+import '../widgets/category_dialog.dart';
+
+/// Tambah, ubah, dan hapus kategori.
+class CategoryScreen extends StatefulWidget {
+  const CategoryScreen({super.key});
+
+  @override
+  State<CategoryScreen> createState() => _CategoryScreenState();
+}
+
+class _CategoryScreenState extends State<CategoryScreen> {
+  TransactionType _type = TransactionType.expense;
+
+  Future<void> _openForm([CategoryModel? category]) async {
+    final provider = context.read<TransactionProvider>();
+    final type = category?.type ?? _type;
+    final result = await showDialog<({String name, String color})>(
+      context: context,
+      builder: (_) => CategoryDialog(
+        title: category == null ? 'Kategori baru' : 'Ubah kategori',
+        initialName: category?.name ?? '',
+        initialColor: category?.color,
+        takenNames: {
+          for (final other in provider.allCategories)
+            if (other.type == type && other.id != category?.id)
+              other.name.toLowerCase(),
+        },
+      ),
+    );
+    if (result == null) return;
+
+    await _run(
+      () => category == null
+          ? provider.addCategory(
+              name: result.name,
+              color: result.color,
+              type: type,
+            )
+          : provider.updateCategory(
+              category,
+              name: result.name,
+              color: result.color,
+            ),
+    );
+  }
+
+  Future<void> _delete(CategoryModel category) async {
+    final provider = context.read<TransactionProvider>();
+    final usage = provider.categoryUsage(category.id!);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(usage > 0 ? 'Tidak bisa dihapus' : 'Hapus kategori?'),
+        content: Text(
+          usage > 0
+              ? '"${category.name}" masih dipakai $usage transaksi.'
+              : '"${category.name}" akan dihapus.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(usage > 0 ? 'Mengerti' : 'Batal'),
+          ),
+          if (usage == 0)
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(true),
+              child: const Text(
+                'Hapus',
+                style: TextStyle(color: AppColors.danger),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    await _run(() => provider.deleteCategory(category.id!));
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gagal menyimpan, coba lagi.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<TransactionProvider>();
+    final categories =
+        provider.allCategories.where((c) => c.type == _type).toList();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Kelola kategori')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openForm,
+        icon: const Icon(Icons.add),
+        label: const Text('Tambah'),
+      ),
+      body: ListView(
+        // Ruang bawah supaya baris terakhir tidak tertutup tombol.
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+        children: [
+          SegmentedButton<TransactionType>(
+            segments: const [
+              ButtonSegment(
+                value: TransactionType.expense,
+                label: Text('Pengeluaran'),
+              ),
+              ButtonSegment(
+                value: TransactionType.income,
+                label: Text('Pemasukan'),
+              ),
+            ],
+            selected: {_type},
+            onSelectionChanged: (value) =>
+                setState(() => _type = value.first),
+          ),
+          const SizedBox(height: 8),
+          for (final category in categories)
+            ListTile(
+              leading: Icon(Icons.circle, color: hexColor(category.color)),
+              title: Text(category.name),
+              subtitle: Text(
+                category.isDefault
+                    ? 'Bawaan'
+                    : 'Dipakai ${provider.categoryUsage(category.id!)} '
+                        'transaksi',
+              ),
+              onTap: category.isDefault ? null : () => _openForm(category),
+              trailing: category.isDefault
+                  ? const Icon(Icons.lock_outline)
+                  : IconButton(
+                      tooltip: 'Hapus kategori',
+                      onPressed: () => _delete(category),
+                      icon: const Icon(Icons.delete_outline),
+                    ),
+            ),
+        ],
+      ),
+    );
+  }
+}

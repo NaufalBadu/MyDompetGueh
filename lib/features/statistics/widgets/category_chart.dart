@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../core/utils/hex_color.dart';
 import '../../transactions/models/category_model.dart';
 import '../services/category_stats.dart';
 
@@ -25,13 +26,6 @@ class CategoryChart extends StatelessWidget {
     return null;
   }
 
-  /// "#62D99B" menjadi Color.
-  Color _color(CategoryModel? category) {
-    final hex = category?.color.replaceFirst('#', '') ?? '';
-    final value = int.tryParse(hex, radix: 16);
-    return value == null ? AppColors.textSecondary : Color(0xFF000000 | value);
-  }
-
   @override
   Widget build(BuildContext context) {
     final total = totals.fold(0, (sum, item) => sum + item.amount);
@@ -48,7 +42,7 @@ class CategoryChart extends StatelessWidget {
                 for (final item in totals)
                   PieChartSectionData(
                     value: item.amount.toDouble(),
-                    color: _color(_category(item.categoryId)),
+                    color: hexColor(_category(item.categoryId)?.color),
                     radius: 36,
                     showTitle: false,
                   ),
@@ -65,7 +59,7 @@ class CategoryChart extends StatelessWidget {
                 Icon(
                   Icons.circle,
                   size: 12,
-                  color: _color(_category(item.categoryId)),
+                  color: hexColor(_category(item.categoryId)?.color),
                 ),
                 const SizedBox(width: 8),
                 Expanded(

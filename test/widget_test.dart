@@ -255,7 +255,7 @@ void main() {
       'Riwayat': 'Belum ada transaksi',
       'Statistik': 'Belum ada data',
       'Tagihan': 'Belum ada tagihan',
-      'Pengaturan': 'Pengaturan segera hadir',
+      'Pengaturan': 'Kelola kategori',
       'Beranda': 'Saldo saat ini',
     };
     for (final MapEntry(key: menu, value: isi) in halaman.entries) {

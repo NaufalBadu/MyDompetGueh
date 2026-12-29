@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/database/database_helper.dart';
 import '../../../core/models/transaction_type.dart';
+import '../../onboarding/repositories/user_repository.dart';
 import '../../periods/models/period.dart';
 import '../../periods/repositories/period_repository.dart';
 import '../models/category_model.dart';
@@ -15,13 +16,16 @@ class TransactionProvider extends ChangeNotifier {
   TransactionProvider(DatabaseHelper helper)
       : _periods = PeriodRepository(helper),
         _categories = CategoryRepository(helper),
+        _users = UserRepository(helper),
         _transactions = TransactionRepository(helper);
 
   final PeriodRepository _periods;
   final CategoryRepository _categories;
+  final UserRepository _users;
   final TransactionRepository _transactions;
 
   Period? _period;
+  String? _userName;
   int? _balance;
   List<TransactionModel> _list = const [];
   List<TransactionModel> _allList = const [];
@@ -29,6 +33,8 @@ class TransactionProvider extends ChangeNotifier {
   List<CategoryModel> _categoryList = const [];
 
   Period? get period => _period;
+
+  String? get userName => _userName;
 
   /// Null selama belum dimuat atau belum ada periode aktif.
   int? get balance => _balance;
@@ -77,6 +83,7 @@ class TransactionProvider extends ChangeNotifier {
     ];
     final allList = await _transactions.getAll();
     final periodList = await _periods.getAll();
+    _userName = (await _users.get())?.name;
     _list = list;
     _allList = allList;
     _periodList = periodList;
@@ -110,6 +117,53 @@ class TransactionProvider extends ChangeNotifier {
 
   Future<List<CategoryModel>> categories(TransactionType type) =>
       _categories.getByType(type);
+
+  /// Jumlah transaksi yang memakai kategori ini, di semua periode.
+  int categoryUsage(int id) =>
+      allTransactions.where((t) => t.categoryId == id).length;
+
+  Future<void> saveName(String name) async {
+    await _users.saveName(name.trim());
+    await load();
+  }
+
+  Future<void> addCategory({
+    required String name,
+    required String color,
+    required TransactionType type,
+  }) async {
+    await _categories.insert(
+      CategoryModel(
+        name: name.trim(),
+        icon: 'more_horiz',
+        color: color,
+        type: type,
+      ),
+    );
+    await load();
+  }
+
+  Future<void> updateCategory(
+    CategoryModel original, {
+    required String name,
+    required String color,
+  }) async {
+    await _categories.update(
+      CategoryModel(
+        id: original.id,
+        name: name.trim(),
+        icon: original.icon,
+        color: color,
+        type: original.type,
+      ),
+    );
+    await load();
+  }
+
+  Future<void> deleteCategory(int id) async {
+    await _categories.delete(id);
+    await load();
+  }
 
   Future<void> add({
     required TransactionType type,
