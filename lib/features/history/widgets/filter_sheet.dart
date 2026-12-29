@@ -24,7 +24,16 @@ class _FilterSheetState extends State<FilterSheet> {
           .any((c) => c.id == widget.initial.categoryId)
       ? widget.initial.categoryId
       : null;
-  late int? _periodId = widget.initial.periodId;
+  // Periode di filter lama bisa hilang setelah data dipulihkan.
+  late int? _periodId =
+      widget.initial.periodId == TransactionFilter.allPeriods ||
+              widget.provider.periods.any(
+                (p) =>
+                    p.id == widget.initial.periodId &&
+                    p.id != widget.provider.period?.id,
+              )
+          ? widget.initial.periodId
+          : null;
   late DateTimeRange? _range = widget.initial.from == null
       ? null
       : DateTimeRange(start: widget.initial.from!, end: widget.initial.to!);
