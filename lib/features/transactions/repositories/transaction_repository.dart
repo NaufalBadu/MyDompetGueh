@@ -1,6 +1,9 @@
+import 'package:sqflite/sqflite.dart';
+
 import '../../../core/database/database_helper.dart';
 import '../../../core/database/database_tables.dart';
 import '../../../core/models/transaction_type.dart';
+import '../../periods/models/period.dart';
 import '../models/transaction_model.dart';
 
 class TransactionRepository {
@@ -15,18 +18,35 @@ class TransactionRepository {
 
   Future<void> update(TransactionModel transaction) async {
     final db = await _helper.database;
-    await db.update(
-      Tables.transactions,
-      transaction.toMap(),
-      where: 'id = ?',
-      whereArgs: [transaction.id],
+    await db.transaction((txn) async {
+      await _ensureOpen(txn, transaction.id);
+      await txn.update(
+        Tables.transactions,
+        transaction.toMap(),
+        where: 'id = ?',
+        whereArgs: [transaction.id],
+      );
+    });
+  }
+
+  /// Data periode yang sudah ditutup tidak boleh berubah.
+  Future<void> _ensureOpen(DatabaseExecutor db, String id) async {
+    final rows = await db.rawQuery(
+      'SELECT p.status FROM ${Tables.transactions} t '
+      'JOIN ${Tables.periods} p ON p.id = t.period_id WHERE t.id = ?',
+      [id],
     );
+    if (rows.isNotEmpty &&
+        rows.first['status'] == PeriodStatus.completed.name) {
+      throw StateError('Periode sudah ditutup');
+    }
   }
 
   /// Kalau yang dihapus pembayaran tagihan, tagihannya kembali belum dibayar.
   Future<void> delete(String id) async {
     final db = await _helper.database;
     await db.transaction((txn) async {
+      await _ensureOpen(txn, id);
       final rows = await txn.query(
         Tables.transactions,
         columns: ['bill_id'],

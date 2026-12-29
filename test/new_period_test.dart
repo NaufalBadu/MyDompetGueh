@@ -4,6 +4,7 @@ import 'package:flutter_mydompet/core/database/database_helper.dart';
 import 'package:flutter_mydompet/core/models/transaction_type.dart';
 import 'package:flutter_mydompet/features/bills/providers/bill_provider.dart';
 import 'package:flutter_mydompet/features/periods/models/period.dart';
+import 'package:flutter_mydompet/features/periods/models/period_summary.dart';
 import 'package:flutter_mydompet/features/periods/repositories/period_repository.dart';
 import 'package:flutter_mydompet/features/transactions/providers/transaction_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,6 +81,29 @@ void main() {
       throwsStateError,
     );
     expect(await periods.getAll(), hasLength(2));
+
+    // Data periode lama tetap sama dan tidak bisa diubah.
+    final lama = PeriodSummary(
+      transactions.periods.firstWhere((p) => p.id == oldId),
+      transactions.allTransactions,
+    );
+    expect(lama.expense, 300000);
+    expect(lama.finalBalance, 1200000);
+    final trx = lama.transactions.first;
+    await expectLater(transactions.delete(trx.id), throwsStateError);
+    await expectLater(
+      transactions.update(
+        trx,
+        type: trx.type,
+        amount: 1,
+        categoryId: trx.categoryId,
+        date: trx.date,
+      ),
+      throwsStateError,
+    );
+    await transactions.load();
+    expect(transactions.allTransactions, hasLength(2));
+    expect(transactions.balance, 2200000);
 
     await helper.close();
     await folder.delete(recursive: true);
