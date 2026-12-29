@@ -23,6 +23,9 @@ class FakeTransactionProvider extends TransactionProvider {
   int? get balance => 1500000;
 
   @override
+  Period? get period => FakeBillProvider().period;
+
+  @override
   Future<void> load() async {}
 }
 
@@ -125,16 +128,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('beranda menampilkan saldo dan transaksi terakhir', (
+  testWidgets('beranda menampilkan saldo, dana aman, transaksi terakhir', (
     tester,
   ) async {
     await DateFormatter.init();
+    // Layar tinggi supaya semua baris daftar ikut dibangun.
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      ChangeNotifierProvider<TransactionProvider>(
-        create: (_) => DeleteSpyProvider(),
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<TransactionProvider>(
+            create: (_) => DeleteSpyProvider(),
+          ),
+          ChangeNotifierProvider<BillProvider>(
+            create: (_) => UnpaidBillProvider(),
+          ),
+        ],
         child: const MaterialApp(home: DashboardScreen()),
       ),
     );
+    expect(find.text('Dana aman Rp1.000.000'), findsOneWidget);
 
     expect(find.text('Rp1.500.000'), findsOneWidget);
     expect(find.text('Transaksi terakhir'), findsOneWidget);

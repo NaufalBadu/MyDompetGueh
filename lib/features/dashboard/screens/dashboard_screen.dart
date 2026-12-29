@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/utils/budget_calculator.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_card.dart';
+import '../../bills/models/bill.dart';
+import '../../bills/providers/bill_provider.dart';
 import '../../periods/models/period.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../../transactions/screens/add_transaction_screen.dart';
 import '../../transactions/screens/transaction_detail_screen.dart';
 import '../../transactions/widgets/transaction_tile.dart';
 
-/// Saldo, sisa hari, dan transaksi terakhir.
+/// Saldo, jatah harian, sisa hari, dan transaksi terakhir.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -51,6 +54,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final balance = provider.balance;
     final period = provider.period;
     final recent = provider.transactions.take(_recentCount);
+    final billProvider = context.watch<BillProvider>();
+    final unpaidBills = billProvider.bills
+        .where((bill) => bill.status == BillStatus.unpaid)
+        .fold(0, (total, bill) => total + bill.amount);
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -89,6 +96,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 if (period != null) ...[
                   const SizedBox(height: 16),
+                  // Menunggu tagihan dimuat supaya angkanya tidak keliru.
+                  if (billProvider.period != null) ...[
+                    _AllowanceCard(
+                      safeFunds: BudgetCalculator.safeFunds(
+                        balance: balance,
+                        unpaidBills: unpaidBills,
+                      ),
+                      unpaidBills: unpaidBills,
+                      daysLeft: period.daysLeft(DateTime.now()),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   _DaysLeftCard(period: period),
                 ],
                 const SizedBox(height: 24),
@@ -138,6 +157,57 @@ class _DaysLeftCard extends StatelessWidget {
           Text(title, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(DateFormatter.panjang(period.expectedEndDate)),
+        ],
+      ),
+    );
+  }
+}
+
+class _AllowanceCard extends StatelessWidget {
+  const _AllowanceCard({
+    required this.safeFunds,
+    required this.unpaidBills,
+    required this.daysLeft,
+  });
+
+  final int safeFunds;
+  final int unpaidBills;
+  final int daysLeft;
+
+  @override
+  Widget build(BuildContext context) {
+    final allowance = BudgetCalculator.dailyAllowance(
+      safeFunds: safeFunds,
+      daysLeft: daysLeft,
+    );
+    const muted = TextStyle(color: AppColors.textSecondary);
+
+    return CustomCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Jatah harian', style: muted),
+          const SizedBox(height: 8),
+          Text(
+            CurrencyFormatter.format(allowance),
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: safeFunds > 0 ? AppColors.primary : AppColors.danger,
+                ),
+          ),
+          const SizedBox(height: 12),
+          Text('Dana aman ${CurrencyFormatter.format(safeFunds)}'),
+          Text(
+            'Tagihan belum dibayar ${CurrencyFormatter.format(unpaidBills)}',
+            style: muted,
+          ),
+          if (safeFunds < 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Uangmu kurang ${CurrencyFormatter.format(-safeFunds)} '
+              'untuk membayar semua tagihan.',
+              style: const TextStyle(color: AppColors.danger),
+            ),
+          ],
         ],
       ),
     );
