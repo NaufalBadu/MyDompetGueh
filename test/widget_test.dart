@@ -3,7 +3,9 @@ import 'package:flutter_mydompet/app.dart';
 import 'package:flutter_mydompet/core/database/database_helper.dart';
 import 'package:flutter_mydompet/core/models/transaction_type.dart';
 import 'package:flutter_mydompet/core/utils/date_formatter.dart';
+import 'package:flutter_mydompet/features/bills/providers/bill_provider.dart';
 import 'package:flutter_mydompet/features/dashboard/screens/dashboard_screen.dart';
+import 'package:flutter_mydompet/features/periods/models/period.dart';
 import 'package:flutter_mydompet/features/transactions/models/transaction_model.dart';
 import 'package:flutter_mydompet/features/transactions/providers/transaction_provider.dart';
 import 'package:flutter_mydompet/features/transactions/screens/transaction_detail_screen.dart';
@@ -43,13 +45,48 @@ class DeleteSpyProvider extends FakeTransactionProvider {
   Future<void> delete(String id) async => deleted = id;
 }
 
-Widget app({required bool showOnboarding}) =>
-    ChangeNotifierProvider<TransactionProvider>(
-      create: (_) => FakeTransactionProvider(),
+/// Periode tetap tanpa tagihan, tanpa database.
+class FakeBillProvider extends BillProvider {
+  FakeBillProvider() : super(DatabaseHelper.instance);
+
+  @override
+  Period? get period => Period(
+        id: 1,
+        startDate: DateTime(2026, 12, 29),
+        expectedEndDate: DateTime(2027, 1, 29),
+        initialBalance: 1500000,
+        createdAt: DateTime(2026, 12, 29),
+      );
+
+  @override
+  Future<void> load() async {}
+}
+
+Widget app({required bool showOnboarding}) => MultiProvider(
+      providers: [
+        ChangeNotifierProvider<TransactionProvider>(
+          create: (_) => FakeTransactionProvider(),
+        ),
+        ChangeNotifierProvider<BillProvider>(
+          create: (_) => FakeBillProvider(),
+        ),
+      ],
       child: DompetKosApp(showOnboarding: showOnboarding),
     );
 
 void main() {
+  testWidgets('formulir tagihan terbuka dari menu Tagihan', (tester) async {
+    await tester.pumpWidget(app(showOnboarding: false));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Tagihan'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Tambah'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tambah Tagihan'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('beranda menampilkan saldo dan transaksi terakhir', (
     tester,
   ) async {

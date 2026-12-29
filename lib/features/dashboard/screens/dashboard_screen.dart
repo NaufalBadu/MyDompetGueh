@@ -58,6 +58,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       floatingActionButton: balance == null
           ? null
           : FloatingActionButton.extended(
+              heroTag: 'tambah_transaksi',
               onPressed: _openAdd,
               icon: const Icon(Icons.add),
               label: const Text('Transaksi'),
