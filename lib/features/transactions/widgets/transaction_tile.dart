@@ -13,11 +13,17 @@ class TransactionTile extends StatelessWidget {
     required this.transaction,
     required this.categoryName,
     this.onTap,
+    this.subtitle,
+    this.showDate = true,
   });
 
   final TransactionModel transaction;
   final String categoryName;
   final VoidCallback? onTap;
+
+  /// Dipakai kalau [showDate] false. Boleh null.
+  final String? subtitle;
+  final bool showDate;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +37,11 @@ class TransactionTile extends StatelessWidget {
         color: color,
       ),
       title: Text(categoryName),
-      subtitle: Text(DateFormatter.pendek(transaction.date)),
+      subtitle: showDate
+          ? Text(DateFormatter.pendek(transaction.date))
+          : subtitle == null
+              ? null
+              : Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: Text(
         '${isIncome ? '+' : '-'}'
         '${CurrencyFormatter.format(transaction.amount)}',

@@ -7,6 +7,7 @@ import 'package:flutter_mydompet/features/bills/models/bill.dart';
 import 'package:flutter_mydompet/features/bills/providers/bill_provider.dart';
 import 'package:flutter_mydompet/features/bills/screens/bills_screen.dart';
 import 'package:flutter_mydompet/features/dashboard/screens/dashboard_screen.dart';
+import 'package:flutter_mydompet/features/history/screens/history_screen.dart';
 import 'package:flutter_mydompet/features/periods/models/period.dart';
 import 'package:flutter_mydompet/features/transactions/models/transaction_model.dart';
 import 'package:flutter_mydompet/features/transactions/providers/transaction_provider.dart';
@@ -93,6 +94,24 @@ class UnpaidBillProvider extends FakeBillProvider {
 }
 
 void main() {
+  testWidgets('pencarian di Riwayat menyaring transaksi', (tester) async {
+    await DateFormatter.init();
+    await tester.pumpWidget(
+      ChangeNotifierProvider<TransactionProvider>(
+        create: (_) => DeleteSpyProvider(),
+        child: const MaterialApp(home: HistoryScreen()),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextField), 'bensin');
+    await tester.pump();
+    expect(find.text('Tidak ditemukan'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '25.000');
+    await tester.pump();
+    expect(find.text('-Rp25.000'), findsOneWidget);
+  });
+
   testWidgets('tombol Bayar meminta konfirmasi', (tester) async {
     await DateFormatter.init();
     await tester.pumpWidget(
