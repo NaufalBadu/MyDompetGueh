@@ -46,6 +46,15 @@ class Period {
         .inDays;
   }
 
+  /// Hari yang sudah berjalan, hari mulai dan [today] ikut dihitung.
+  int daysElapsed(DateTime today) {
+    final start = DateTime.utc(startDate.year, startDate.month, startDate.day);
+    return DateTime.utc(today.year, today.month, today.day)
+            .difference(start)
+            .inDays +
+        1;
+  }
+
   Map<String, Object?> toMap() => {
         'id': ?id,
         'start_date': DateFormatter.keDatabase(startDate),

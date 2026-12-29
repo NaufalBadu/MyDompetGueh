@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/budget_calculator.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
@@ -14,7 +15,7 @@ import '../../transactions/screens/add_transaction_screen.dart';
 import '../../transactions/screens/transaction_detail_screen.dart';
 import '../../transactions/widgets/transaction_tile.dart';
 
-/// Saldo, jatah harian, sisa hari, dan transaksi terakhir.
+/// Saldo, jatah harian, status boros, sisa hari, dan transaksi terakhir.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -58,6 +59,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final unpaidBills = billProvider.bills
         .where((bill) => bill.status == BillStatus.unpaid)
         .fold(0, (total, bill) => total + bill.amount);
+    // Pembayaran tagihan tidak dihitung sebagai belanja harian.
+    final spending = provider.transactions.where(
+      (t) => t.type == TransactionType.expense && t.billId == null,
+    );
+    final spent = spending.fold(0, (total, t) => total + t.amount);
+    final spentToday = spending
+        .where((t) => DateUtils.isSameDay(t.date, DateTime.now()))
+        .fold(0, (total, t) => total + t.amount);
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -104,6 +113,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         unpaidBills: unpaidBills,
                       ),
                       unpaidBills: unpaidBills,
+                      daysLeft: period.daysLeft(DateTime.now()),
+                    ),
+                    const SizedBox(height: 16),
+                    _StatusCard(
+                      safeFunds: BudgetCalculator.safeFunds(
+                        balance: balance,
+                        unpaidBills: unpaidBills,
+                      ),
+                      spent: spent,
+                      spentToday: spentToday,
+                      daysElapsed: period.daysElapsed(DateTime.now()),
                       daysLeft: period.daysLeft(DateTime.now()),
                     ),
                     const SizedBox(height: 16),
@@ -208,6 +228,97 @@ class _AllowanceCard extends StatelessWidget {
               style: const TextStyle(color: AppColors.danger),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusCard extends StatelessWidget {
+  const _StatusCard({
+    required this.safeFunds,
+    required this.spent,
+    required this.spentToday,
+    required this.daysElapsed,
+    required this.daysLeft,
+  });
+
+  final int safeFunds;
+  final int spent;
+  final int spentToday;
+  final int daysElapsed;
+  final int daysLeft;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = BudgetCalculator.status(
+      safeFunds: safeFunds,
+      spent: spent,
+      spentToday: spentToday,
+      daysElapsed: daysElapsed,
+      daysLeft: daysLeft,
+    );
+    final (title, icon, color) = switch (status) {
+      SpendingStatus.safe => (
+          'Aman',
+          Icons.check_circle_outline,
+          AppColors.primary,
+        ),
+      SpendingStatus.warning => (
+          'Waspada',
+          Icons.warning_amber,
+          AppColors.warning,
+        ),
+      SpendingStatus.danger => (
+          'Boros',
+          Icons.error_outline,
+          AppColors.danger,
+        ),
+    };
+    final average = BudgetCalculator.averageDaily(
+      spent: spent,
+      daysElapsed: daysElapsed,
+    );
+    final lasts = BudgetCalculator.daysMoneyLasts(
+      safeFunds: safeFunds,
+      spent: spent,
+      daysElapsed: daysElapsed,
+    );
+    final prediction = switch (lasts) {
+      _ when safeFunds <= 0 => 'Dana aman sudah habis.',
+      null => 'Belum ada pengeluaran untuk diprediksi.',
+      0 => 'Dana aman tidak cukup untuk sehari lagi.',
+      > 365 => 'Uang diperkirakan bertahan lebih dari setahun.',
+      _ => 'Uang diperkirakan bertahan $lasts hari.',
+    };
+
+    return CustomCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: color),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(color: color),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(prediction),
+          Text(
+            'Rata-rata ${CurrencyFormatter.format(average)} per hari',
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
+          Text(
+            'Belanja hari ini ${CurrencyFormatter.format(spentToday)}',
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
         ],
       ),
     );

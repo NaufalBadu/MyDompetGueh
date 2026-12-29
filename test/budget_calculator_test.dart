@@ -33,4 +33,36 @@ void main() {
     expect(jatah(75000, 0), 75000);
     expect(jatah(75000, -3), 75000);
   });
+
+  test('rata-rata dan prediksi uang bertahan', () {
+    expect(BudgetCalculator.averageDaily(spent: 100000, daysElapsed: 4), 25000);
+    int? lasts(int dana, int spent) => BudgetCalculator.daysMoneyLasts(
+          safeFunds: dana,
+          spent: spent,
+          daysElapsed: 4,
+        );
+
+    expect(lasts(500000, 100000), 20);
+    expect(lasts(500000, 0), isNull);
+    expect(lasts(-1000, 100000), 0);
+  });
+
+  test('status berubah hijau, kuning, merah', () {
+    SpendingStatus status(int dana, {int spent = 100000, int today = 0}) =>
+        BudgetCalculator.status(
+          safeFunds: dana,
+          spent: spent,
+          spentToday: today,
+          daysElapsed: 4,
+          daysLeft: 20,
+        );
+
+    // Rata-rata 25.000, butuh 500.000 untuk 20 hari.
+    expect(status(500000), SpendingStatus.safe);
+    expect(status(400000), SpendingStatus.warning);
+    expect(status(300000), SpendingStatus.danger);
+    expect(status(0), SpendingStatus.danger);
+    // Uang cukup, tetapi belanja hari ini lewat jatah.
+    expect(status(2000000, spent: 150000, today: 150000), SpendingStatus.warning);
+  });
 }
