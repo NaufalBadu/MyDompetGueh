@@ -6,6 +6,7 @@ import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/budget_calculator.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/greeting.dart';
 import '../../../core/widgets/custom_card.dart';
 import '../../../core/widgets/error_state.dart';
 import '../../bills/models/bill.dart';
@@ -88,7 +89,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('DompetKos'),
+        // Nama aplikasi dipakai selama nama pengguna belum ada.
+        title: provider.userName == null
+            ? const Text('DompetKos')
+            : _Greeting(name: provider.userName!),
         actions: [
           IconButton(
             tooltip: 'Patungan dan utang',
@@ -189,6 +193,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
               ],
             ),
+    );
+  }
+}
+
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          greeting(DateTime.now()),
+          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+        Text(
+          'Hai, $name! 👋',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+      ],
     );
   }
 }
