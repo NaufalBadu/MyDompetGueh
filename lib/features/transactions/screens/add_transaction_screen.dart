@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/utils/category_emoji.dart';
-import '../../../core/widgets/pill_choice.dart';
+import '../../../core/widgets/hero_card.dart';
 import '../../../core/widgets/success_overlay.dart';
 import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -13,6 +12,7 @@ import '../../../core/widgets/custom_input.dart';
 import '../models/category_model.dart';
 import '../models/transaction_model.dart';
 import '../providers/transaction_provider.dart';
+import '../widgets/category_grid.dart';
 
 /// Formulir tambah atau edit transaksi.
 class AddTransactionScreen extends StatefulWidget {
@@ -195,13 +195,41 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                       : (value) => _changeType(value.first),
                 ),
                 gap,
-                CustomInput(
-                  label: 'Nominal',
-                  controller: _amount,
-                  prefixText: 'Rp ',
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [RupiahInputFormatter()],
-                  validator: _validateAmount,
+                HeroCard(
+                  child: TextFormField(
+                    controller: _amount,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [RupiahInputFormatter()],
+                    validator: _validateAmount,
+                    cursorColor: Colors.white,
+                    style: const TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: 'Nominal',
+                      prefixText: 'Rp ',
+                      // Selalu di atas supaya "Rp" terlihat sejak awal.
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      labelStyle: TextStyle(color: Colors.white),
+                      floatingLabelStyle: TextStyle(color: Colors.white),
+                      prefixStyle: TextStyle(
+                        fontSize: 22,
+                        color: Colors.white,
+                      ),
+                      errorStyle: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                    ),
+                  ),
                 ),
                 gap,
                 // Key per jenis supaya pilihan lama tidak terbawa.
@@ -218,21 +246,13 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          for (final category in _categories)
-                            PillChoice(
-                              label: '${categoryEmoji(category.name)} '
-                                  '${category.name}',
-                              selected: field.value == category.id,
-                              onTap: () {
-                                _categoryId = category.id;
-                                field.didChange(category.id);
-                              },
-                            ),
-                        ],
+                      CategoryGrid(
+                        categories: _categories,
+                        selected: field.value,
+                        onSelected: (id) {
+                          _categoryId = id;
+                          field.didChange(id);
+                        },
                       ),
                       if (field.hasError)
                         Padding(

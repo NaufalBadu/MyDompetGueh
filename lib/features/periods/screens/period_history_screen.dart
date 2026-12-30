@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/emoji_tile.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
@@ -89,15 +90,33 @@ class _SummaryView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          _range(summary.period),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        Text(
-          isActive ? 'Sedang berjalan' : 'Selesai',
-          style: TextStyle(
-            color: isActive ? AppColors.primary : AppColors.textSecondary,
-          ),
+        Row(
+          children: [
+            EmojiTile(
+              isActive ? '🗓️' : '✅',
+              color: isActive ? null : AppColors.softMint,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _range(summary.period),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text(
+                    isActive ? 'Sedang berjalan' : 'Selesai',
+                    style: TextStyle(
+                      color: isActive
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         _row('Saldo awal', summary.period.initialBalance),

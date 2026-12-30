@@ -114,6 +114,7 @@ class _BillsScreenState extends State<BillsScreen> {
           : bills.isEmpty
           ? const EmptyState(
               icon: Icons.event_note,
+              emoji: '🧾',
               title: 'Belum ada tagihan',
               message: 'Tagihan kos dan lainnya akan muncul di sini.',
             )

@@ -254,6 +254,7 @@ class _OnlineScreenState extends State<OnlineScreen> {
             (final String error, _) => SingleChildScrollView(
                 child: EmptyState(
                   icon: Icons.cloud_off,
+                  emoji: '📡',
                   title: 'Gagal memuat',
                   message: error,
                   action: TextButton(
@@ -266,6 +267,7 @@ class _OnlineScreenState extends State<OnlineScreen> {
             (_, []) => const SingleChildScrollView(
                 child: EmptyState(
                   icon: Icons.cloud_outlined,
+                  emoji: '☁️',
                   title: 'Belum ada cadangan',
                   message: 'Unggah cadangan pertamamu.',
                 ),

@@ -54,59 +54,69 @@ class _CalendarScreenState extends State<CalendarScreen> {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          Row(
-            children: [
-              IconButton(
-                tooltip: 'Bulan sebelumnya',
-                onPressed: () => _changeMonth(-1),
-                icon: const Icon(Icons.chevron_left),
-              ),
-              Expanded(
-                child: Text(
-                  DateFormat('MMMM yyyy', 'id_ID').format(_month),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              IconButton(
-                tooltip: 'Bulan berikutnya',
-                onPressed: () => _changeMonth(1),
-                icon: const Icon(Icons.chevron_right),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    for (final name in const [
-                      'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min',
-                    ])
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(name, style: muted),
-                        ),
-                      ),
-                  ],
-                ),
-                for (var week = 0; week < cells.length; week += 7)
+          Card(
+            margin: const EdgeInsets.symmetric(horizontal: 12),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Column(
+                children: [
                   Row(
                     children: [
-                      for (final date in cells.sublist(week, week + 7))
-                        Expanded(
-                          child: date == null
-                              ? const SizedBox.shrink()
-                              : _day(date, byDay[date] ?? const []),
+                      IconButton(
+                        tooltip: 'Bulan sebelumnya',
+                        onPressed: () => _changeMonth(-1),
+                        icon: const Icon(Icons.chevron_left),
+                      ),
+                      Expanded(
+                        child: Text(
+                          DateFormat('MMMM yyyy', 'id_ID').format(_month),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
+                      ),
+                      IconButton(
+                        tooltip: 'Bulan berikutnya',
+                        onPressed: () => _changeMonth(1),
+                        icon: const Icon(Icons.chevron_right),
+                      ),
                     ],
                   ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            for (final name in const [
+                              'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min',
+                            ])
+                              Expanded(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(name, style: muted),
+                                ),
+                              ),
+                          ],
+                        ),
+                        for (var week = 0; week < cells.length; week += 7)
+                          Row(
+                            children: [
+                              for (final date in cells.sublist(week, week + 7))
+                                Expanded(
+                                  child: date == null
+                                      ? const SizedBox.shrink()
+                                      : _day(date, byDay[date] ?? const []),
+                                ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          const Divider(height: 24),
+          const SizedBox(height: 16),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
@@ -157,7 +167,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
         transactions.any((t) => t.type == type)
             ? Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: Icon(Icons.circle, size: 6, color: color),
+                child: Icon(
+                  Icons.circle,
+                  size: 6,
+                  // Warna titik tidak terbaca di atas ungu.
+                  color: isSelected ? AppColors.background : color,
+                ),
               )
             : const SizedBox.shrink();
 
@@ -168,8 +183,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       child: Container(
         height: MediaQuery.textScalerOf(context).scale(20) + 28,
         decoration: BoxDecoration(
-          color:
-              isSelected ? AppColors.primary.withValues(alpha: 0.2) : null,
+          color: isSelected ? AppColors.primary : null,
           borderRadius: BorderRadius.circular(12),
           border: date == _today
               ? Border.all(color: AppColors.primary)
@@ -178,7 +192,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            FittedBox(fit: BoxFit.scaleDown, child: Text('${date.day}')),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '${date.day}',
+                style: isSelected
+                    ? TextStyle(
+                        color: AppColors.background,
+                        fontWeight: FontWeight.w700,
+                      )
+                    : null,
+              ),
+            ),
             SizedBox(
               height: 8,
               child: Row(

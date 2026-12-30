@@ -140,6 +140,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
           : goals.isEmpty
               ? const EmptyState(
                   icon: Icons.savings_outlined,
+                  emoji: '🐷',
                   title: 'Belum ada target',
                   message: 'Buat target, lalu catat setiap kali menabung.',
                 )

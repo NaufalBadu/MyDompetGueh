@@ -10,12 +10,18 @@ class EmptyState extends StatelessWidget {
     required this.title,
     required this.message,
     this.action,
+    this.emoji,
+    this.color,
   });
 
   final IconData icon;
   final String title;
   final String message;
   final Widget? action;
+
+  /// Kalau diisi, tampil menggantikan [icon].
+  final String? emoji;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -30,10 +36,16 @@ class EmptyState extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: AppColors.soft,
+                color: color ?? AppColors.soft,
                 borderRadius: BorderRadius.circular(40),
               ),
-              child: Icon(icon, size: 56, color: AppColors.primary),
+              child: emoji == null
+                  ? Icon(icon, size: 56, color: AppColors.primary)
+                  : Text(
+                      emoji!,
+                      textScaler: TextScaler.noScaling,
+                      style: const TextStyle(fontSize: 56),
+                    ),
             ),
             const SizedBox(height: 16),
             Text(title, style: text.titleMedium, textAlign: TextAlign.center),

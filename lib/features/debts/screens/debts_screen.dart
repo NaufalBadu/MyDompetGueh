@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/emoji_tile.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -119,15 +120,13 @@ class _DebtsScreenState extends State<DebtsScreen> {
       if (debt.isPaid) 'Lunas ${DateFormatter.pendek(debt.paidAt!)}',
     ].join(' · ');
 
-    return ListTile(
-      leading: Checkbox(
-        value: debt.isPaid,
-        onChanged: (value) => _run(
-          () => _repository.setPaid(
-            debt.id!,
-            value == true ? DateTime.now() : null,
-          ),
-        ),
+    final tile = ListTile(
+      contentPadding: const EdgeInsets.only(left: 12, right: 4),
+      leading: EmojiTile(
+        debt.friendName.isEmpty
+            ? '👤'
+            : debt.friendName.characters.first.toUpperCase(),
+        color: owedToMe ? AppColors.softMint : AppColors.softPink,
       ),
       title: Text(
         '${debt.friendName} · ${CurrencyFormatter.format(debt.amount)}',
@@ -141,11 +140,32 @@ class _DebtsScreenState extends State<DebtsScreen> {
         ),
       ),
       subtitle: Text(details),
-      trailing: IconButton(
-        tooltip: 'Hapus catatan',
-        onPressed: () => _delete(debt),
-        icon: const Icon(Icons.delete_outline),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Dicentang berarti sudah lunas.
+          Checkbox(
+            value: debt.isPaid,
+            onChanged: (value) => _run(
+              () => _repository.setPaid(
+                debt.id!,
+                value == true ? DateTime.now() : null,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Hapus catatan',
+            onPressed: () => _delete(debt),
+            icon: const Icon(Icons.delete_outline),
+          ),
+        ],
       ),
+    );
+
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      clipBehavior: Clip.antiAlias,
+      child: tile,
     );
   }
 
@@ -186,6 +206,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
           : debts.isEmpty
               ? const EmptyState(
                   icon: Icons.handshake_outlined,
+                  emoji: '🤝',
                   title: 'Belum ada catatan',
                   message: 'Catat utang atau bagi tagihan patungan di sini.',
                 )

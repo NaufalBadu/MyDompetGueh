@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/emoji_tile.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
@@ -35,6 +36,11 @@ class GoalCard extends StatelessWidget {
         children: [
           Row(
             children: [
+              EmojiTile(
+                goal.isReached ? '🎉' : '🎯',
+                color: goal.isReached ? AppColors.softMint : null,
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   goal.name,
@@ -76,7 +82,7 @@ class GoalCard extends StatelessWidget {
                 : '${goal.percent}%, kurang '
                     '${CurrencyFormatter.format(goal.remaining)}',
             style: goal.isReached
-                ? TextStyle(color: AppColors.primary)
+                ? TextStyle(color: AppColors.success)
                 : muted,
           ),
           if (date != null)

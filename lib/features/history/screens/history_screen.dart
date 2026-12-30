@@ -120,6 +120,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       body: isEmpty
           ? const EmptyState(
               icon: Icons.receipt_long,
+              emoji: '📒',
               title: 'Belum ada transaksi',
               message: 'Transaksi yang kamu catat akan muncul di sini.',
             )
@@ -185,6 +186,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       return const SingleChildScrollView(
         child: EmptyState(
           icon: Icons.search_off,
+          emoji: '🔍',
           title: 'Tidak ditemukan',
           message: 'Coba kata lain atau ubah filternya.',
         ),

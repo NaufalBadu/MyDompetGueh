@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/pill_choice.dart';
 import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_button.dart';
@@ -78,24 +79,27 @@ class _FilterSheetState extends State<FilterSheet> {
           children: [
             Text('Filter', style: Theme.of(context).textTheme.titleLarge),
             gap,
-            SegmentedButton<TransactionType?>(
-              segments: const [
-                ButtonSegment(value: null, label: Text('Semua')),
-                ButtonSegment(
-                  value: TransactionType.expense,
-                  label: Text('Keluar'),
-                ),
-                ButtonSegment(
-                  value: TransactionType.income,
-                  label: Text('Masuk'),
-                ),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final (label, type) in const [
+                  ('Semua', null),
+                  ('Keluar', TransactionType.expense),
+                  ('Masuk', TransactionType.income),
+                ])
+                  PillChoice(
+                    label: label,
+                    selected: _type == type,
+                    onTap: () {
+                      // Kategori lama bisa berbeda jenis.
+                      if (_type == type) return;
+                      setState(() {
+                        _type = type;
+                        _categoryId = null;
+                      });
+                    },
+                  ),
               ],
-              selected: {_type},
-              onSelectionChanged: (value) => setState(() {
-                _type = value.first;
-                // Kategori lama bisa berbeda jenis.
-                _categoryId = null;
-              }),
             ),
             gap,
             DropdownButtonFormField<int?>(

@@ -35,6 +35,7 @@ class StatisticsScreen extends StatelessWidget {
       body: isEmpty
           ? const EmptyState(
               icon: Icons.bar_chart,
+              emoji: '📊',
               title: 'Belum ada data',
               message: 'Grafik pengeluaranmu akan tampil di sini.',
             )
