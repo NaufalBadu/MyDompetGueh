@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import 'app.dart';
 import 'core/database/database_helper.dart';
+import 'core/database/web_database_stub.dart'
+    if (dart.library.js_interop) 'core/database/web_database_web.dart';
 import 'core/utils/date_formatter.dart';
 import 'features/bills/providers/bill_provider.dart';
 import 'features/notifications/services/notification_service.dart';
@@ -12,6 +14,7 @@ import 'features/transactions/providers/transaction_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  useWebDatabase();
   await DateFormatter.init();
   final onboardingDone = await OnboardingPrefs.isDone();
   final setupNeeded = await SetupService(DatabaseHelper.instance).isNeeded();

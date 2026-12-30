@@ -43,6 +43,8 @@ dependencies:
   shared_preferences: ^2.3.0
   intl: ^0.20.2
   uuid: ^4.5.0
+  # Hanya untuk uji coba di browser.
+  sqflite_common_ffi_web: any
 
 dev_dependencies:
   flutter_test:

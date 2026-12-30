@@ -9,6 +9,7 @@ import '../../../core/widgets/custom_card.dart';
 import '../../../navigation/main_navigation.dart';
 import '../../bills/providers/bill_provider.dart';
 import '../../online/screens/online_screen.dart';
+import '../../online/services/session_store.dart';
 import '../../onboarding/screens/setup_screen.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../services/backup_service.dart';
@@ -134,8 +135,8 @@ class SettingsScreen extends StatelessWidget {
         title: const Text('Hapus seluruh data?'),
         content: const Text(
           'Nama, periode, transaksi, tagihan, dan kategori buatanmu akan '
-          'hilang dan tidak bisa dikembalikan. Cadangkan dulu kalau masih '
-          'diperlukan.',
+          'hilang dan tidak bisa dikembalikan, dan akun online akan keluar. '
+          'Cadangkan dulu kalau masih diperlukan.',
         ),
         actions: [
           TextButton(
@@ -159,6 +160,8 @@ class SettingsScreen extends StatelessWidget {
 
     try {
       await DataResetService(DatabaseHelper.instance).wipe();
+      // Pemakai berikutnya tidak boleh bisa membuka cadangan di server.
+      await SessionStore.logout();
       // Supaya angka lama tidak sempat tampil lagi.
       await transactions.load();
       await bills.load();
