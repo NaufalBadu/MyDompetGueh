@@ -7,6 +7,7 @@ import '../../../core/utils/budget_calculator.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_card.dart';
+import '../../../core/widgets/error_state.dart';
 import '../../bills/models/bill.dart';
 import '../../bills/providers/bill_provider.dart';
 import '../../debts/screens/debts_screen.dart';
@@ -35,8 +36,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     super.initState();
     // Dimuat setelah frame pertama karena load() memberi tahu pendengar.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<TransactionProvider>().load();
+      if (mounted) _load();
     });
+  }
+
+  bool _failed = false;
+
+  Future<void> _load() async {
+    if (_failed) setState(() => _failed = false);
+    try {
+      await context.read<TransactionProvider>().load();
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
   }
 
   void _openAdd() {
@@ -103,7 +115,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               label: const Text('Transaksi'),
             ),
       body: balance == null
-          ? const Center(child: CircularProgressIndicator())
+          ? _failed
+              ? ErrorState(onRetry: _load)
+              : const Center(child: CircularProgressIndicator())
           : ListView(
               // Ruang bawah supaya baris terakhir tidak tertutup tombol.
               padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
@@ -163,7 +177,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(height: 8),
                 if (recent.isEmpty)
                   const Text(
-                    'Belum ada transaksi.',
+                    'Belum ada transaksi. Tekan tombol Transaksi untuk mencatat.',
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                 for (final transaction in recent)

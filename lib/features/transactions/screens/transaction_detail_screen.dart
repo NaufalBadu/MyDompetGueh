@@ -75,6 +75,8 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
       return;
     }
     if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Transaksi dihapus.')));
     Navigator.of(context).pop();
   }
 

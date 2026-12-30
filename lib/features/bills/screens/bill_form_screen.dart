@@ -71,7 +71,11 @@ class _BillFormScreenState extends State<BillFormScreen> {
   }
 
   /// Menjalankan simpan atau hapus, lalu menutup halaman kalau berhasil.
-  Future<void> _run(Future<void> Function() action, String error) async {
+  Future<void> _run(
+    Future<void> Function() action, {
+    required String success,
+    required String error,
+  }) async {
     setState(() => _isBusy = true);
     try {
       await action();
@@ -83,6 +87,8 @@ class _BillFormScreenState extends State<BillFormScreen> {
       return;
     }
     if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(success)));
     Navigator.of(context).pop();
   }
 
@@ -97,7 +103,8 @@ class _BillFormScreenState extends State<BillFormScreen> {
       () => old == null
           ? _provider.add(name: name, amount: amount, dueDate: due)
           : _provider.update(old, name: name, amount: amount, dueDate: due),
-      'Gagal menyimpan, coba lagi.',
+      success: 'Tagihan tersimpan.',
+      error: 'Gagal menyimpan, coba lagi.',
     );
   }
 
@@ -124,7 +131,8 @@ class _BillFormScreenState extends State<BillFormScreen> {
 
     await _run(
       () => _provider.delete(bill.id!),
-      'Gagal menghapus, coba lagi.',
+      success: 'Tagihan dihapus.',
+      error: 'Gagal menghapus, coba lagi.',
     );
   }
 

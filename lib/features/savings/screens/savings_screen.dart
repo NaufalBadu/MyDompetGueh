@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/error_state.dart';
 import '../models/savings_goal.dart';
 import '../repositories/savings_repository.dart';
 import '../widgets/amount_dialog.dart';
@@ -33,9 +34,27 @@ class _SavingsScreenState extends State<SavingsScreen> {
     _load();
   }
 
+  bool _failed = false;
+
   Future<void> _load() async {
-    final goals = await _repository.getAll();
-    if (mounted) setState(() => _goals = goals);
+    try {
+      final goals = await _repository.getAll();
+      if (!mounted) return;
+      setState(() {
+        _goals = goals;
+        _failed = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  void _retry() {
+    setState(() {
+      _goals = null;
+      _failed = false;
+    });
+    _load();
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -111,7 +130,9 @@ class _SavingsScreenState extends State<SavingsScreen> {
         icon: const Icon(Icons.add),
         label: const Text('Target'),
       ),
-      body: goals == null
+      body: _failed
+          ? ErrorState(onRetry: _retry)
+          : goals == null
           ? const Center(child: CircularProgressIndicator())
           : goals.isEmpty
               ? const EmptyState(

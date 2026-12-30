@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/error_state.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../models/bill.dart';
 import '../providers/bill_provider.dart';
@@ -25,8 +26,19 @@ class _BillsScreenState extends State<BillsScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<BillProvider>().load();
+      if (mounted) _load();
     });
+  }
+
+  bool _failed = false;
+
+  Future<void> _load() async {
+    if (_failed) setState(() => _failed = false);
+    try {
+      await context.read<BillProvider>().load();
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
   }
 
   void _openForm([Bill? bill]) {
@@ -94,7 +106,9 @@ class _BillsScreenState extends State<BillsScreen> {
               icon: const Icon(Icons.add),
               label: const Text('Tambah'),
             ),
-      body: bills.isEmpty
+      body: _failed && bills.isEmpty
+          ? ErrorState(onRetry: _load)
+          : bills.isEmpty
           ? const EmptyState(
               icon: Icons.event_note,
               title: 'Belum ada tagihan',

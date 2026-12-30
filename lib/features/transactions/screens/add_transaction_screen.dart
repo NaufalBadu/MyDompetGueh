@@ -127,14 +127,17 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       return;
     }
     if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
+    // Peringatan batas lebih penting daripada pesan berhasil.
+    var message = 'Transaksi tersimpan.';
     if (_type == TransactionType.expense) {
       for (final limit in _provider.limits) {
         if (limit.category.id == _categoryId && limit.needsWarning) {
-          messenger.showSnackBar(SnackBar(content: Text(limit.message)));
+          message = limit.message;
         }
       }
     }
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
     Navigator.of(context).pop();
   }
 

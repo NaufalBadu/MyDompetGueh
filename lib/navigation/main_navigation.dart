@@ -14,7 +14,8 @@ class MainNavigation extends StatefulWidget {
   State<MainNavigation> createState() => _MainNavigationState();
 }
 
-class _MainNavigationState extends State<MainNavigation> {
+class _MainNavigationState extends State<MainNavigation>
+    with SingleTickerProviderStateMixin {
   static const _screens = [
     DashboardScreen(),
     HistoryScreen(),
@@ -23,9 +24,24 @@ class _MainNavigationState extends State<MainNavigation> {
     SettingsScreen(),
   ];
 
+  late final _fade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 200),
+    value: 1,
+  );
   int _index = 0;
 
-  void _select(int index) => setState(() => _index = index);
+  void _select(int index) {
+    if (index == _index) return;
+    setState(() => _index = index);
+    _fade.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +53,10 @@ class _MainNavigationState extends State<MainNavigation> {
       },
       child: Scaffold(
         // IndexedStack menjaga posisi gulir tiap halaman saat berpindah.
-        body: IndexedStack(index: _index, children: _screens),
+        body: FadeTransition(
+          opacity: _fade,
+          child: IndexedStack(index: _index, children: _screens),
+        ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: _select,

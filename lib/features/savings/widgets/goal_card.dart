@@ -58,10 +58,16 @@ class GoalCard extends StatelessWidget {
             '${CurrencyFormatter.format(goal.targetAmount)}',
           ),
           const SizedBox(height: 8),
-          LinearProgressIndicator(
-            value: goal.progress,
-            minHeight: 10,
-            borderRadius: BorderRadius.circular(8),
+          // Batang bergerak halus setiap kali menabung atau mengambil.
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: goal.progress),
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeOut,
+            builder: (_, value, _) => LinearProgressIndicator(
+              value: value,
+              minHeight: 10,
+              borderRadius: BorderRadius.circular(8),
+            ),
           ),
           const SizedBox(height: 8),
           Text(

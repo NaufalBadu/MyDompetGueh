@@ -6,6 +6,7 @@ import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_card.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/error_state.dart';
 import '../models/debt.dart';
 import '../repositories/debt_repository.dart';
 import '../widgets/debt_dialog.dart';
@@ -34,9 +35,27 @@ class _DebtsScreenState extends State<DebtsScreen> {
     _load();
   }
 
+  bool _failed = false;
+
   Future<void> _load() async {
-    final debts = await _repository.getAll();
-    if (mounted) setState(() => _debts = debts);
+    try {
+      final debts = await _repository.getAll();
+      if (!mounted) return;
+      setState(() {
+        _debts = debts;
+        _failed = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  void _retry() {
+    setState(() {
+      _debts = null;
+      _failed = false;
+    });
+    _load();
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -136,7 +155,9 @@ class _DebtsScreenState extends State<DebtsScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Patungan dan utang')),
-      body: debts == null
+      body: _failed
+          ? ErrorState(onRetry: _retry)
+          : debts == null
           ? const Center(child: CircularProgressIndicator())
           : debts.isEmpty
               ? const EmptyState(
