@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../calendar/screens/calendar_screen.dart';
 import '../../periods/screens/period_history_screen.dart';
 import '../../transactions/models/transaction_model.dart';
 import '../../transactions/providers/transaction_provider.dart';
@@ -72,6 +73,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
       appBar: AppBar(
         title: const Text('Riwayat'),
         actions: [
+          if (!isEmpty)
+            IconButton(
+              tooltip: 'Kalender keuangan',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CalendarScreen(),
+                ),
+              ),
+              icon: const Icon(Icons.calendar_month),
+            ),
           if (!isEmpty)
             IconButton(
               tooltip: 'Riwayat periode',
