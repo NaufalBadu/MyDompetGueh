@@ -15,6 +15,7 @@ import '../services/csv_export.dart';
 import '../services/data_reset_service.dart';
 import '../services/file_service.dart';
 import '../widgets/name_dialog.dart';
+import '../widgets/notification_card.dart';
 import '../widgets/wipe_dialog.dart';
 import 'category_screen.dart';
 
@@ -255,6 +256,8 @@ class SettingsScreen extends StatelessWidget {
               subtitle: Text('Ganti data dengan isi file cadangan'),
             ),
           ),
+          const SizedBox(height: 12),
+          const NotificationCard(),
           const SizedBox(height: 24),
           CustomCard(
             padding: EdgeInsets.zero,
