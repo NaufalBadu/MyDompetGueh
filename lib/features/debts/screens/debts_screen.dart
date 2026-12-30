@@ -83,6 +83,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
+        scrollable: true,
         title: const Text('Hapus catatan?'),
         content: Text(
           '${debt.friendName}, ${CurrencyFormatter.format(debt.amount)}',

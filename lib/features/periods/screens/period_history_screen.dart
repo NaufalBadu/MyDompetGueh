@@ -110,11 +110,16 @@ class _SummaryView extends StatelessWidget {
 
   Widget _row(String label, int amount) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(
-          children: [
-            Expanded(child: Text(label)),
-            Text(CurrencyFormatter.format(amount)),
-          ],
+        child: SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            children: [
+              Text(label),
+              Text(CurrencyFormatter.format(amount)),
+            ],
+          ),
         ),
       );
 }

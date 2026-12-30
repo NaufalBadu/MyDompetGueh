@@ -63,17 +63,31 @@ class CategoryChart extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(_category(item.categoryId)?.name ?? 'Lainnya'),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  percentLabel(item.amount, total),
-                  style: const TextStyle(color: AppColors.textSecondary),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  CurrencyFormatter.format(item.amount),
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 8,
+                    children: [
+                      Text(_category(item.categoryId)?.name ?? 'Lainnya'),
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: '${percentLabel(item.amount, total)}  ',
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            TextSpan(
+                              text: CurrencyFormatter.format(item.amount),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

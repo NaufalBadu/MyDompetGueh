@@ -28,6 +28,11 @@ class DompetKosApp extends StatelessWidget {
       title: 'DompetKos',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
+      // Huruf sistem diikuti sampai 1,5 kali supaya tata letak tidak rusak.
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.5,
+        child: child!,
+      ),
       locale: const Locale('id', 'ID'),
       supportedLocales: const [Locale('id', 'ID')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

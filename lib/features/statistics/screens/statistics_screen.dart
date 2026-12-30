@@ -166,14 +166,18 @@ class StatisticsScreen extends StatelessWidget {
     );
   }
 
-  Widget _row(String label, int amount, Color color) => Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label),
-          Text(
-            CurrencyFormatter.format(amount),
-            style: TextStyle(color: color, fontWeight: FontWeight.w700),
-          ),
-        ],
+  Widget _row(String label, int amount, Color color) => SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 8,
+          children: [
+            Text(label),
+            Text(
+              CurrencyFormatter.format(amount),
+              style: TextStyle(color: color, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
       );
 }

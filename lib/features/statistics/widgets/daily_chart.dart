@@ -41,7 +41,7 @@ class DailyChart extends StatelessWidget {
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
-                    reservedSize: 28,
+                    reservedSize: MediaQuery.textScalerOf(context).scale(28),
                     getTitlesWidget: (value, meta) {
                       final date = days[value.toInt()].date;
                       return SideTitleWidget(

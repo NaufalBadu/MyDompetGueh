@@ -101,6 +101,7 @@ class _FilterSheetState extends State<FilterSheet> {
             DropdownButtonFormField<int?>(
               key: ValueKey(_type),
               initialValue: _categoryId,
+              isExpanded: true,
               decoration: const InputDecoration(labelText: 'Kategori'),
               items: [
                 const DropdownMenuItem(child: Text('Semua kategori')),

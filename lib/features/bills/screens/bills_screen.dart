@@ -55,6 +55,7 @@ class _BillsScreenState extends State<BillsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Bayar tagihan?'),
         content: Text(
           '${bill.name} sebesar ${CurrencyFormatter.format(bill.amount)} '

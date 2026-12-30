@@ -42,6 +42,7 @@ class _BackupNameDialogState extends State<BackupNameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       title: Text(widget.title),
       content: Form(
         key: _formKey,

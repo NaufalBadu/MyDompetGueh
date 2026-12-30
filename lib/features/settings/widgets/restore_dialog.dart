@@ -8,6 +8,7 @@ Future<bool> confirmRestore(BuildContext context, BackupData data) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialog) => AlertDialog(
+      scrollable: true,
       title: const Text('Pulihkan data?'),
       content: Text(
         'Cadangan ${DateFormatter.panjang(data.exportedAt)} berisi '

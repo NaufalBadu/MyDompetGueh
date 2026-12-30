@@ -37,6 +37,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Hapus transaksi?'),
         content: Text(
           transaction.billId == null

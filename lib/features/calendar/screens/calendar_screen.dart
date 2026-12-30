@@ -85,10 +85,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min',
                     ])
                       Expanded(
-                        child: Text(
-                          name,
-                          textAlign: TextAlign.center,
-                          style: muted,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(name, style: muted),
                         ),
                       ),
                   ],
@@ -99,7 +98,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       for (final date in cells.sublist(week, week + 7))
                         Expanded(
                           child: date == null
-                              ? const SizedBox(height: 48)
+                              ? const SizedBox.shrink()
                               : _day(date, byDay[date] ?? const []),
                         ),
                     ],
@@ -166,7 +165,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       borderRadius: BorderRadius.circular(12),
       onTap: () => setState(() => _selected = date),
       child: Container(
-        height: 48,
+        height: MediaQuery.textScalerOf(context).scale(20) + 28,
         decoration: BoxDecoration(
           color:
               isSelected ? AppColors.primary.withValues(alpha: 0.2) : null,
@@ -178,7 +177,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('${date.day}'),
+            FittedBox(fit: BoxFit.scaleDown, child: Text('${date.day}')),
             SizedBox(
               height: 8,
               child: Row(

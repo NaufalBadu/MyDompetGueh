@@ -112,6 +112,7 @@ class _BillFormScreenState extends State<BillFormScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Hapus tagihan?'),
         content: Text('Tagihan "${bill.name}" akan dihapus.'),
         actions: [

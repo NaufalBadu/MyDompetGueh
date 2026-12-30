@@ -199,6 +199,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 DropdownButtonFormField<int>(
                   key: ValueKey(_type),
                   initialValue: _categoryId,
+                  isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Kategori'),
                   items: [
                     for (final category in _categories)

@@ -42,10 +42,19 @@ class TransactionTile extends StatelessWidget {
           : subtitle == null
               ? null
               : Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: Text(
-        '${isIncome ? '+' : '-'}'
-        '${CurrencyFormatter.format(transaction.amount)}',
-        style: TextStyle(color: color, fontWeight: FontWeight.w600),
+      // Nominal besar diperkecil, tidak mendesak nama kategori.
+      trailing: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            '${isIncome ? '+' : '-'}'
+            '${CurrencyFormatter.format(transaction.amount)}',
+            style: TextStyle(color: color, fontWeight: FontWeight.w600),
+          ),
+        ),
       ),
     );
   }

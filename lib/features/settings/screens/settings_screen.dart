@@ -130,6 +130,7 @@ class SettingsScreen extends StatelessWidget {
     final first = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
+        scrollable: true,
         title: const Text('Hapus seluruh data?'),
         content: const Text(
           'Nama, periode, transaksi, tagihan, dan kategori buatanmu akan '

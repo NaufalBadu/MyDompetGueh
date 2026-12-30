@@ -84,6 +84,7 @@ class _NewPeriodScreenState extends State<NewPeriodScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Mulai periode baru?'),
         content: Text(
           'Saldo awal periode baru $total. Periode sekarang ditutup dan '

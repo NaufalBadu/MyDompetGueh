@@ -85,6 +85,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
+        scrollable: true,
         title: Text(usage > 0 ? 'Tidak bisa dihapus' : 'Hapus kategori?'),
         content: Text(
           usage > 0

@@ -98,6 +98,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
+        scrollable: true,
         title: const Text('Hapus target?'),
         content: Text('"${goal.name}" beserta progresnya akan dihapus.'),
         actions: [

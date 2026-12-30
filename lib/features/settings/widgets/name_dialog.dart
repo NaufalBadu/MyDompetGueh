@@ -31,6 +31,7 @@ class _NameDialogState extends State<NameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       title: const Text('Ubah nama'),
       content: Form(
         key: _formKey,

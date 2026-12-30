@@ -168,6 +168,7 @@ class _OnlineScreenState extends State<OnlineScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
+        scrollable: true,
         title: const Text('Hapus cadangan?'),
         content: Text('"${backup.name}" akan dihapus dari server.'),
         actions: [
