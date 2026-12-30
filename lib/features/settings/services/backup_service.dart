@@ -6,6 +6,7 @@ import '../../../core/models/transaction_type.dart';
 import '../../bills/models/bill.dart';
 import '../../onboarding/models/app_user.dart';
 import '../../periods/models/period.dart';
+import '../../savings/models/savings_goal.dart';
 import '../../transactions/models/category_model.dart';
 import '../../transactions/models/transaction_model.dart';
 
@@ -77,6 +78,7 @@ class BackupService {
       // Dibaca lewat model supaya tipe yang salah ketahuan sebelum disimpan.
       tables[Tables.users]!.forEach(AppUser.fromMap);
       tables[Tables.bills]!.forEach(Bill.fromMap);
+      tables[Tables.savingsGoals]!.forEach(SavingsGoal.fromMap);
       tables[Tables.transactions]!.forEach(TransactionModel.fromMap);
       final periods = tables[Tables.periods]!.map(Period.fromMap).toList();
       final categories =

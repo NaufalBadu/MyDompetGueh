@@ -11,6 +11,7 @@ import '../../bills/models/bill.dart';
 import '../../bills/providers/bill_provider.dart';
 import '../../periods/models/period.dart';
 import '../../periods/screens/new_period_screen.dart';
+import '../../savings/screens/savings_screen.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../../transactions/screens/add_transaction_screen.dart';
 import '../../transactions/screens/transaction_detail_screen.dart';
@@ -71,7 +72,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('DompetKos')),
+      appBar: AppBar(
+        title: const Text('DompetKos'),
+        actions: [
+          IconButton(
+            tooltip: 'Target tabungan',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SavingsScreen()),
+            ),
+            icon: const Icon(Icons.savings_outlined),
+          ),
+        ],
+      ),
       floatingActionButton: balance == null
           ? null
           : FloatingActionButton.extended(
