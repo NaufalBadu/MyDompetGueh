@@ -197,7 +197,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
         child: Text(
           _dateLabel(transaction.date),
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
       );
 }

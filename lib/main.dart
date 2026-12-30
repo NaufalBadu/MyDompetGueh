@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'app.dart';
 import 'core/database/database_helper.dart';
+import 'core/theme/theme_controller.dart';
 import 'core/database/web_database_stub.dart'
     if (dart.library.js_interop) 'core/database/web_database_web.dart';
 import 'core/utils/date_formatter.dart';
@@ -16,6 +17,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   useWebDatabase();
   await DateFormatter.init();
+  await ThemeController.load();
   final onboardingDone = await OnboardingPrefs.isDone();
   final setupNeeded = await SetupService(DatabaseHelper.instance).isNeeded();
   final notifications = NotificationService.instance;

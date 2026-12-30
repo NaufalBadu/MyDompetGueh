@@ -131,7 +131,7 @@ class _NewPeriodScreenState extends State<NewPeriodScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     const gap = SizedBox(height: 16);
-    const muted = TextStyle(color: AppColors.textSecondary);
+    final muted = TextStyle(color: AppColors.textSecondary);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Periode Baru')),
@@ -143,7 +143,7 @@ class _NewPeriodScreenState extends State<NewPeriodScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Sisa saldo periode ini', style: muted),
+                Text('Sisa saldo periode ini', style: muted),
                 Text(
                   CurrencyFormatter.format(_oldBalance),
                   style: text.titleLarge,
@@ -154,7 +154,7 @@ class _NewPeriodScreenState extends State<NewPeriodScreen> {
                     'Hari ini sudah ada pemasukan '
                     '${CurrencyFormatter.format(_incomeToday)}. Kalau itu '
                     'kirimanmu, isi 0 supaya tidak terhitung dua kali.',
-                    style: const TextStyle(color: AppColors.warning),
+                    style: TextStyle(color: AppColors.warning),
                   ),
                   gap,
                 ],
@@ -196,7 +196,7 @@ class _NewPeriodScreenState extends State<NewPeriodScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Tagihan yang belum dibayar ikut pindah ke periode baru.',
                   style: muted,
                 ),

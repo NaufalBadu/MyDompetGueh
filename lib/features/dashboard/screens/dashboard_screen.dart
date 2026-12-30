@@ -126,7 +126,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Saldo saat ini',
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
@@ -176,7 +176,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Text('Transaksi terakhir', style: text.titleMedium),
                 const SizedBox(height: 8),
                 if (recent.isEmpty)
-                  const Text(
+                  Text(
                     'Belum ada transaksi. Tekan tombol Transaksi untuk mencatat.',
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
@@ -211,7 +211,7 @@ class _DaysLeftCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Kiriman berikutnya',
             style: TextStyle(color: AppColors.textSecondary),
           ),
@@ -255,13 +255,13 @@ class _AllowanceCard extends StatelessWidget {
       spentToday: spentToday,
       daysLeft: daysLeft,
     );
-    const muted = TextStyle(color: AppColors.textSecondary);
+    final muted = TextStyle(color: AppColors.textSecondary);
 
     return CustomCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Jatah harian', style: muted),
+          Text('Jatah harian', style: muted),
           const SizedBox(height: 8),
           Text(
             CurrencyFormatter.format(allowance),
@@ -280,7 +280,7 @@ class _AllowanceCard extends StatelessWidget {
             Text(
               'Uangmu kurang ${CurrencyFormatter.format(-safeFunds)} '
               'untuk membayar semua tagihan.',
-              style: const TextStyle(color: AppColors.danger),
+              style: TextStyle(color: AppColors.danger),
             ),
           ],
         ],
@@ -368,11 +368,11 @@ class _StatusCard extends StatelessWidget {
           Text(prediction),
           Text(
             'Rata-rata ${CurrencyFormatter.format(average)} per hari',
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: AppColors.textSecondary),
           ),
           Text(
             'Belanja hari ini ${CurrencyFormatter.format(spentToday)}',
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: AppColors.textSecondary),
           ),
         ],
       ),

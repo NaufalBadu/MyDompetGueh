@@ -100,7 +100,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           if (usage == 0)
             TextButton(
               onPressed: () => Navigator.of(dialog).pop(true),
-              child: const Text(
+              child: Text(
                 'Hapus',
                 style: TextStyle(color: AppColors.danger),
               ),

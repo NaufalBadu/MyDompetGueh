@@ -25,7 +25,7 @@ class GoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const muted = TextStyle(color: AppColors.textSecondary);
+    final muted = TextStyle(color: AppColors.textSecondary);
     final date = goal.targetDate;
     final daily = goal.dailyNeeded(DateTime.now());
 
@@ -76,7 +76,7 @@ class GoalCard extends StatelessWidget {
                 : '${goal.percent}%, kurang '
                     '${CurrencyFormatter.format(goal.remaining)}',
             style: goal.isReached
-                ? const TextStyle(color: AppColors.primary)
+                ? TextStyle(color: AppColors.primary)
                 : muted,
           ),
           if (date != null)
@@ -87,7 +87,7 @@ class GoalCard extends StatelessWidget {
               style: muted,
             ),
           if (date != null && daily == null && !goal.isReached)
-            const Text(
+            Text(
               'Tanggal target sudah lewat.',
               style: TextStyle(color: AppColors.warning),
             ),

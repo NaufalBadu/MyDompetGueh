@@ -23,7 +23,7 @@ class DailyChart extends StatelessWidget {
       children: [
         Text(
           'Tertinggi ${CurrencyFormatter.format(highest)}',
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 12),
         SizedBox(
@@ -48,7 +48,7 @@ class DailyChart extends StatelessWidget {
                         meta: meta,
                         child: Text(
                           '${date.day}/${date.month}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             color: AppColors.textSecondary,
                           ),
@@ -68,7 +68,7 @@ class DailyChart extends StatelessWidget {
                     return BarTooltipItem(
                       '${DateFormatter.pendek(day.date)}\n'
                       '${CurrencyFormatter.format(day.amount)}',
-                      const TextStyle(color: AppColors.textPrimary),
+                      TextStyle(color: AppColors.textPrimary),
                     );
                   },
                 ),

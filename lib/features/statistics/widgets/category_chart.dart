@@ -73,7 +73,7 @@ class CategoryChart extends StatelessWidget {
                           children: [
                             TextSpan(
                               text: '${percentLabel(item.amount, total)}  ',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textSecondary,
                               ),
                             ),

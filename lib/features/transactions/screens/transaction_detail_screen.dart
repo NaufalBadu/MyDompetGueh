@@ -136,7 +136,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
         contentPadding: EdgeInsets.zero,
         title: Text(
           label,
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
         subtitle: Text(value, style: Theme.of(context).textTheme.bodyLarge),
       );

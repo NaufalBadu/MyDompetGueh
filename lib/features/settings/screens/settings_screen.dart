@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/database/database_helper.dart';
+import '../../../core/theme/theme_controller.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_card.dart';
 import '../../../navigation/main_navigation.dart';
@@ -255,12 +256,25 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
+          CustomCard(
+            padding: EdgeInsets.zero,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: ThemeController.isDark,
+              builder: (context, isDark, _) => SwitchListTile(
+                secondary: const Icon(Icons.dark_mode_outlined),
+                title: const Text('Mode gelap'),
+                value: isDark,
+                onChanged: ThemeController.setDark,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
           const NotificationCard(),
           const SizedBox(height: 24),
           CustomCard(
             padding: EdgeInsets.zero,
             onTap: () => _wipe(context),
-            child: const ListTile(
+            child: ListTile(
               leading: Icon(Icons.delete_forever, color: AppColors.danger),
               title: Text(
                 'Hapus seluruh data',

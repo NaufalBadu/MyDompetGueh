@@ -5,12 +5,19 @@ import '../constants/app_colors.dart';
 abstract final class AppTheme {
   static const fontFamily = 'PlusJakartaSans';
 
-  static ThemeData get dark {
-    const colorScheme = ColorScheme.dark(
+  /// Tema sesuai mode yang sedang dipakai.
+  static ThemeData get current {
+    final brightness = AppColors.current.brightness;
+    final colorScheme = (brightness == Brightness.dark
+            ? const ColorScheme.dark()
+            : const ColorScheme.light())
+        .copyWith(
       primary: AppColors.primary,
       onPrimary: AppColors.background,
       secondary: AppColors.primary,
       onSecondary: AppColors.background,
+      secondaryContainer: AppColors.primary.withValues(alpha: 0.2),
+      onSecondaryContainer: AppColors.textPrimary,
       surface: AppColors.surface,
       onSurface: AppColors.textPrimary,
       onSurfaceVariant: AppColors.textSecondary,
@@ -46,7 +53,7 @@ abstract final class AppTheme {
           fontWeight: FontWeight.w600,
         ),
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: false,
@@ -64,7 +71,7 @@ abstract final class AppTheme {
           shape: rounded,
         ),
       ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.background,
       ),

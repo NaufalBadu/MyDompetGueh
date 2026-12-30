@@ -108,7 +108,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialog).pop(true),
-            child: const Text(
+            child: Text(
               'Hapus',
               style: TextStyle(color: AppColors.danger),
             ),

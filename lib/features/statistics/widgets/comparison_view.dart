@@ -12,7 +12,7 @@ class ComparisonView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const muted = TextStyle(color: AppColors.textSecondary);
+    final muted = TextStyle(color: AppColors.textSecondary);
     final change = comparison.changePercent;
     final (message, color) = switch (change) {
       null => (
@@ -47,7 +47,7 @@ class ComparisonView extends StatelessWidget {
         ),
         if (comparison.currentDays < 3) ...[
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'Periode ini baru berjalan, angkanya masih bisa banyak berubah.',
             style: muted,
           ),
@@ -63,7 +63,7 @@ class ComparisonView extends StatelessWidget {
           Text(
             'Total ${CurrencyFormatter.format(total)}, '
             'rata-rata ${CurrencyFormatter.format(average)} per hari',
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: AppColors.textSecondary),
           ),
         ],
       );

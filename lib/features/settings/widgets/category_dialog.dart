@@ -95,7 +95,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
                       radius: 18,
                       backgroundColor: hexColor(color),
                       child: color == _color
-                          ? const Icon(
+                          ? Icon(
                               Icons.check,
                               color: AppColors.background,
                             )

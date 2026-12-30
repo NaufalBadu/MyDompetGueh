@@ -95,7 +95,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialog).pop(true),
-            child: const Text(
+            child: Text(
               'Hapus',
               style: TextStyle(color: AppColors.danger),
             ),

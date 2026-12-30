@@ -47,7 +47,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
     final selected = byDay[_selected] ?? const [];
     final cells = monthGrid(_month);
-    const muted = TextStyle(color: AppColors.textSecondary);
+    final muted = TextStyle(color: AppColors.textSecondary);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Kalender keuangan')),
@@ -118,7 +118,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
                 const SizedBox(height: 4),
                 if (selected.isEmpty)
-                  const Text('Tidak ada transaksi.', style: muted)
+                  Text('Tidak ada transaksi.', style: muted)
                 else
                   Text(
                     'Masuk ${CurrencyFormatter.format(totalByType(selected, TransactionType.income))}, '

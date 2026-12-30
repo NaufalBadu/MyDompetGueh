@@ -59,7 +59,7 @@ class StatisticsScreen extends StatelessWidget {
       today: DateTime.now(),
     );
     if (days.every((d) => d.amount == 0)) {
-      return const Text(
+      return Text(
         'Belum ada pengeluaran dalam 7 hari terakhir.',
         style: TextStyle(color: AppColors.textSecondary),
       );
@@ -71,7 +71,7 @@ class StatisticsScreen extends StatelessWidget {
     final period = provider.period;
     final previous = _previous(provider);
     if (period == null || previous == null) {
-      return const Text(
+      return Text(
         'Perbandingan muncul setelah kamu menutup satu periode.',
         style: TextStyle(color: AppColors.textSecondary),
       );
@@ -119,7 +119,7 @@ class StatisticsScreen extends StatelessWidget {
         if (period != null) ...[
           Text(
             'Periode sejak ${DateFormatter.panjang(period.startDate)}',
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 12),
         ],
@@ -146,7 +146,7 @@ class StatisticsScreen extends StatelessWidget {
               Text('Pengeluaran per kategori', style: text.titleMedium),
               const SizedBox(height: 16),
               if (totals.isEmpty)
-                const Text(
+                Text(
                   'Belum ada pengeluaran di periode ini.',
                   style: TextStyle(color: AppColors.textSecondary),
                 )
