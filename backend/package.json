@@ -7,14 +7,18 @@
   "scripts": {
     "start": "node src/server.js",
     "db:setup": "node src/setup-db.js",
+    "secret": "node src/make-secret.js",
     "test": "node --test"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.27.0"
   }
 }

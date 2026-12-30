@@ -2,7 +2,14 @@ const { createApp } = require('./app');
 const config = require('./config');
 const db = require('./db');
 
-createApp({ db }).listen(config.port, async (error) => {
+if (config.jwtSecret.length < 32) {
+  console.error(
+    'JWT_SECRET belum diisi (minimal 32 huruf). Jalankan: npm run secret',
+  );
+  process.exit(1);
+}
+
+createApp({ db, jwtSecret: config.jwtSecret }).listen(config.port, async (error) => {
   if (error) {
     console.error('Server gagal jalan:', error.message);
     process.exit(1);

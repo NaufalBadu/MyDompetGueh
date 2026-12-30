@@ -1,10 +1,13 @@
 const express = require('express');
 
+const { requireAuth } = require('./middleware/auth');
+const { authRouter } = require('./routes/auth');
+
 /**
  * Aplikasi Express tanpa membuka port. [db] diberikan dari luar supaya bisa
  * diganti saat testing.
  */
-function createApp({ db }) {
+function createApp({ db, jwtSecret }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -17,6 +20,10 @@ function createApp({ db }) {
       res.status(503).json({ status: 'error', database: 'disconnected' });
     }
   });
+
+  app.use('/api/auth', authRouter({ db, jwtSecret }));
+  // Semua alamat cadangan wajib login. Isinya menyusul di tahap 35.
+  app.use('/api/backups', requireAuth(jwtSecret));
 
   app.use((req, res) => {
     res.status(404).json({ message: 'Alamat tidak ditemukan' });
