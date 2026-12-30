@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/hero_card.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -123,12 +124,17 @@ class StatisticsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
+        HeroCard(
+          child: HeroAmount(
+            label: 'Total pengeluaran',
+            value: CurrencyFormatter.format(expense),
+          ),
+        ),
+        const SizedBox(height: 16),
         CustomCard(
           child: Column(
             children: [
-              _row('Pemasukan', income, AppColors.primary),
-              const SizedBox(height: 8),
-              _row('Pengeluaran', expense, AppColors.danger),
+              _row('Pemasukan', income, AppColors.success),
               const Divider(height: 24),
               _row(
                 'Selisih',

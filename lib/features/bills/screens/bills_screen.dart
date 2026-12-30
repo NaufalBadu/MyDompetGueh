@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/emoji_tile.dart';
+import '../../../core/widgets/hero_card.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
@@ -116,10 +118,27 @@ class _BillsScreenState extends State<BillsScreen> {
               message: 'Tagihan kos dan lainnya akan muncul di sini.',
             )
           : ListView.builder(
-              padding: const EdgeInsets.only(bottom: 96),
-              itemCount: bills.length,
-              itemBuilder: (context, index) => _tile(bills[index]),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+              // Baris pertama adalah ringkasan.
+              itemCount: bills.length + 1,
+              itemBuilder: (context, index) =>
+                  index == 0 ? _summary(bills) : _tile(bills[index - 1]),
             ),
+    );
+  }
+
+  Widget _summary(List<Bill> bills) {
+    final unpaid = bills.where((b) => b.status == BillStatus.unpaid);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: HeroCard(
+        child: HeroAmount(
+          label: '${unpaid.length} tagihan belum dibayar',
+          value: CurrencyFormatter.format(
+            unpaid.fold(0, (total, b) => total + b.amount),
+          ),
+        ),
+      ),
     );
   }
 
@@ -129,18 +148,18 @@ class _BillsScreenState extends State<BillsScreen> {
     final due = DateFormatter.pendek(bill.dueDate);
 
     final (note, color) = switch (bill.dueDate.compareTo(today)) {
-      _ when isPaid => ('Lunas', AppColors.primary),
+      _ when isPaid => ('Lunas', AppColors.success),
       < 0 => ('Lewat jatuh tempo, $due', AppColors.danger),
       0 => ('Jatuh tempo hari ini', AppColors.warning),
       _ => ('Jatuh tempo $due', AppColors.textSecondary),
     };
 
-    return ListTile(
+    final tile = ListTile(
       // Tagihan lunas terikat transaksi, jadi tidak bisa diubah.
       onTap: isPaid ? null : () => _openForm(bill),
-      leading: Icon(
-        isPaid ? Icons.check_circle : Icons.event_note,
-        color: color,
+      leading: EmojiTile(
+        isPaid ? '✅' : '🧾',
+        color: isPaid ? AppColors.softMint : AppColors.softPeach,
       ),
       title: Text(bill.name),
       subtitle: Column(
@@ -159,6 +178,12 @@ class _BillsScreenState extends State<BillsScreen> {
               onPressed: _isPaying ? null : () => _pay(bill),
               child: const Text('Bayar'),
             ),
+    );
+
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      clipBehavior: Clip.antiAlias,
+      child: tile,
     );
   }
 }

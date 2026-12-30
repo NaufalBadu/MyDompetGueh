@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/hero_card.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_input.dart';
 import '../../onboarding/services/setup_validator.dart';
@@ -85,9 +86,19 @@ class _AuthFormState extends State<AuthForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Akun hanya dipakai untuk cadangan online. Pencatatan tetap '
-              'berjalan tanpa akun dan tanpa internet.',
+            const HeroCard(
+              child: Row(
+                children: [
+                  Text('☁️', style: TextStyle(fontSize: 34)),
+                  SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      'Akun hanya dipakai untuk cadangan online. Pencatatan '
+                      'tetap berjalan tanpa akun dan tanpa internet.',
+                    ),
+                  ),
+                ],
+              ),
             ),
             gap,
             CustomInput(

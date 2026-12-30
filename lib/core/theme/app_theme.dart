@@ -16,7 +16,7 @@ abstract final class AppTheme {
       onPrimary: AppColors.background,
       secondary: AppColors.primary,
       onSecondary: AppColors.background,
-      secondaryContainer: AppColors.primary.withValues(alpha: 0.2),
+      secondaryContainer: AppColors.soft,
       onSecondaryContainer: AppColors.textPrimary,
       surface: AppColors.surface,
       onSurface: AppColors.textPrimary,
@@ -33,11 +33,11 @@ abstract final class AppTheme {
     );
 
     final rounded = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(18),
     );
 
     OutlineInputBorder inputBorder(Color color) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           borderSide: BorderSide(color: color),
         );
 
@@ -57,6 +57,13 @@ abstract final class AppTheme {
         backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: false,
+        scrolledUnderElevation: 0,
+        titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          color: AppColors.textPrimary,
+        ),
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
@@ -78,14 +85,43 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
         fillColor: AppColors.surface,
-        enabledBorder: inputBorder(Colors.transparent),
+        enabledBorder: inputBorder(AppColors.soft),
         focusedBorder: inputBorder(AppColors.primary),
         errorBorder: inputBorder(AppColors.danger),
         focusedErrorBorder: inputBorder(AppColors.danger),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surface,
-        indicatorColor: AppColors.primary.withValues(alpha: 0.2),
+        indicatorColor: AppColors.soft,
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          shape: rounded,
+          side: BorderSide(color: AppColors.primary),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: AppColors.primary,
+          selectedForegroundColor: AppColors.background,
+          side: BorderSide(color: AppColors.soft),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: AppColors.background,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: AppColors.primary,
+        linearTrackColor: AppColors.soft,
       ),
     );
   }

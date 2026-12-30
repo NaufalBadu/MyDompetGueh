@@ -27,11 +27,20 @@ class LimitCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            LinearProgressIndicator(
-              value: limit.isOver ? 1 : limit.spent / limit.limit,
-              color: limit.isOver ? AppColors.danger : AppColors.warning,
-              minHeight: 8,
-              borderRadius: BorderRadius.circular(8),
+            // Batang terisi pelan-pelan.
+            TweenAnimationBuilder<double>(
+              tween: Tween(
+                begin: 0,
+                end: limit.isOver ? 1 : limit.spent / limit.limit,
+              ),
+              duration: const Duration(milliseconds: 800),
+              curve: Curves.easeOut,
+              builder: (context, value, _) => LinearProgressIndicator(
+                value: value,
+                color: limit.isOver ? AppColors.danger : AppColors.warning,
+                minHeight: 8,
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
           ],
         ],

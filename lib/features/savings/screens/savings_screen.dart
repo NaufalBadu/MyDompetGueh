@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/currency_formatter.dart';
+import '../../../core/widgets/hero_card.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -143,10 +145,21 @@ class _SavingsScreenState extends State<SavingsScreen> {
                 )
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                  itemCount: goals.length,
+                  // Baris pertama adalah total terkumpul.
+                  itemCount: goals.length + 1,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
-                    final goal = goals[index];
+                    if (index == 0) {
+                      return HeroCard(
+                        child: HeroAmount(
+                          label: 'Total terkumpul',
+                          value: CurrencyFormatter.format(
+                            goals.fold(0, (total, g) => total + g.savedAmount),
+                          ),
+                        ),
+                      );
+                    }
+                    final goal = goals[index - 1];
                     return GoalCard(
                       goal: goal,
                       onSave: () => _move(goal, take: false),

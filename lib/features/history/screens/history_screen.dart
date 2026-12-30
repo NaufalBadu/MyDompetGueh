@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/pill_choice.dart';
 import '../../calendar/screens/calendar_screen.dart';
 import '../../periods/screens/period_history_screen.dart';
 import '../../transactions/models/transaction_model.dart';
@@ -40,6 +42,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
       ),
     );
   }
+
+  /// Kategori ikut dikosongkan karena terikat pada jenisnya.
+  void _setType(TransactionType? type) => setState(
+        () => _filter = TransactionFilter(
+          type: type,
+          from: _filter.from,
+          to: _filter.to,
+          periodId: _filter.periodId,
+        ),
+      );
 
   Future<void> _openFilter(TransactionProvider provider) async {
     FocusScope.of(context).unfocus();
@@ -131,6 +143,21 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                   ),
                 ),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final (label, type) in const [
+                      ('Semua', null),
+                      ('Pemasukan', TransactionType.income),
+                      ('Pengeluaran', TransactionType.expense),
+                    ])
+                      PillChoice(
+                        label: label,
+                        selected: _filter.type == type,
+                        onTap: () => _setType(type),
+                      ),
+                  ],
+                ),
                 if (_filter.count > 0)
                   TextButton.icon(
                     onPressed: () =>
@@ -182,6 +209,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               categoryName: provider.categoryName(transaction.categoryId),
               subtitle: transaction.note,
               showDate: false,
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               // Periode lama hanya bisa dilihat, datanya tidak diubah.
               onTap: transaction.periodId == provider.period?.id
                   ? () => _openDetail(transaction.id)

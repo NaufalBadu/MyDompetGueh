@@ -18,19 +18,19 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _pages = [
     (
-      icon: Icons.account_balance_wallet_outlined,
+      emoji: '👛',
       title: 'Uang kos lebih terarah',
       message: 'Catat pemasukan dan pengeluaran, semuanya tersimpan di HP '
           'kamu tanpa perlu internet.',
     ),
     (
-      icon: Icons.today_outlined,
+      emoji: '📅',
       title: 'Tahu jatah harianmu',
       message: 'DompetKos menghitung berapa yang aman dipakai per hari sampai '
           'kiriman berikutnya.',
     ),
     (
-      icon: Icons.notifications_active_outlined,
+      emoji: '🔔',
       title: 'Tagihan tidak terlupa',
       message: 'Uang untuk tagihan disisihkan lebih dulu, dan kamu diingatkan '
           'saat mulai boros.',
@@ -92,7 +92,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   for (final page in _pages)
                     _OnboardingPage(
-                      icon: page.icon,
+                      emoji: page.emoji,
                       title: page.title,
                       message: page.message,
                     ),
@@ -111,7 +111,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     decoration: BoxDecoration(
                       color: i == _index
                           ? AppColors.primary
-                          : AppColors.surface,
+                          : AppColors.soft,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -134,12 +134,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
 class _OnboardingPage extends StatelessWidget {
   const _OnboardingPage({
-    required this.icon,
+    required this.emoji,
     required this.title,
     required this.message,
   });
 
-  final IconData icon;
+  final String emoji;
   final String title;
   final String message;
 
@@ -154,12 +154,22 @@ class _OnboardingPage extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              padding: const EdgeInsets.all(32),
+              width: 200,
+              height: 200,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(64),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: AppColors.heroGradient,
+                ),
               ),
-              child: Icon(icon, size: 72, color: AppColors.primary),
+              child: Text(
+                emoji,
+                textScaler: TextScaler.noScaling,
+                style: const TextStyle(fontSize: 84),
+              ),
             ),
             const SizedBox(height: 32),
             Text(title, style: text.titleLarge, textAlign: TextAlign.center),

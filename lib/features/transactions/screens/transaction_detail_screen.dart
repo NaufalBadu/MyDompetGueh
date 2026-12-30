@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/utils/category_emoji.dart';
+import '../../../core/widgets/hero_card.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -95,9 +97,27 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(24),
                 children: [
-                  Text(
-                    CurrencyFormatter.format(transaction.amount),
-                    style: Theme.of(context).textTheme.headlineMedium,
+                  HeroCard(
+                    child: Column(
+                      children: [
+                        Text(
+                          categoryEmoji(
+                            provider.categoryName(transaction.categoryId),
+                          ),
+                          style: const TextStyle(fontSize: 40),
+                        ),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            CurrencyFormatter.format(transaction.amount),
+                            style: const TextStyle(
+                              fontSize: 34,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 16),
                   _row(

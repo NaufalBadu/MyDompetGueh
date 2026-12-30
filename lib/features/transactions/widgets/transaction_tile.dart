@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/models/transaction_type.dart';
+import '../../../core/utils/category_emoji.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/emoji_tile.dart';
 import '../models/transaction_model.dart';
 
 /// Satu baris transaksi.
@@ -15,6 +17,7 @@ class TransactionTile extends StatelessWidget {
     this.onTap,
     this.subtitle,
     this.showDate = true,
+    this.margin = const EdgeInsets.symmetric(vertical: 4),
   });
 
   final TransactionModel transaction;
@@ -24,18 +27,17 @@ class TransactionTile extends StatelessWidget {
   /// Dipakai kalau [showDate] false. Boleh null.
   final String? subtitle;
   final bool showDate;
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context) {
     final isIncome = transaction.type == TransactionType.income;
-    final color = isIncome ? AppColors.primary : AppColors.danger;
+    final color = isIncome ? AppColors.success : AppColors.danger;
 
-    return ListTile(
+    final tile = ListTile(
       onTap: onTap,
-      leading: Icon(
-        isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-        color: color,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      leading: EmojiTile(categoryEmoji(categoryName)),
       title: Text(categoryName),
       subtitle: showDate
           ? Text(DateFormatter.pendek(transaction.date))
@@ -56,6 +58,12 @@ class TransactionTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+
+    return Card(
+      margin: margin,
+      clipBehavior: Clip.antiAlias,
+      child: tile,
     );
   }
 }

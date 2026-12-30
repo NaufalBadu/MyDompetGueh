@@ -7,6 +7,8 @@ import '../../../core/database/database_helper.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_card.dart';
+import '../../../core/widgets/emoji_tile.dart';
+import '../../../core/widgets/hero_card.dart';
 import '../../../navigation/main_navigation.dart';
 import '../../bills/providers/bill_provider.dart';
 import '../../online/screens/online_screen.dart';
@@ -190,14 +192,38 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          CustomCard(
-            padding: EdgeInsets.zero,
+          InkWell(
+            borderRadius: BorderRadius.circular(26),
             onTap: () => _editName(context),
-            child: ListTile(
-              leading: const Icon(Icons.person_outline),
-              title: Text(name ?? 'Belum ada nama'),
-              subtitle: const Text('Profil, ketuk untuk mengubah nama'),
-              trailing: const Icon(Icons.edit_outlined),
+            child: HeroCard(
+              child: Row(
+                children: [
+                  EmojiTile(
+                    name == null || name.isEmpty
+                        ? '👤'
+                        : name.characters.first.toUpperCase(),
+                    color: Colors.white,
+                    size: 52,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name ?? 'Belum ada nama',
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const Text('Profil, ketuk untuk mengubah nama'),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.edit_outlined, color: Colors.white),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -206,40 +232,40 @@ class SettingsScreen extends StatelessWidget {
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const CategoryScreen()),
             ),
-            child: const ListTile(
-              leading: Icon(Icons.category_outlined),
-              title: Text('Kelola kategori'),
-              trailing: Icon(Icons.chevron_right),
+            child: ListTile(
+              leading: const EmojiTile('🗂️'),
+              title: const Text('Kelola kategori'),
+              trailing: const Icon(Icons.chevron_right),
             ),
           ),
           const SizedBox(height: 12),
           CustomCard(
             padding: EdgeInsets.zero,
             onTap: () => _backup(context),
-            child: const ListTile(
-              leading: Icon(Icons.save_alt),
-              title: Text('Cadangkan data'),
-              subtitle: Text('Simpan semua data ke file JSON'),
+            child: ListTile(
+              leading: const EmojiTile('💾'),
+              title: const Text('Cadangkan data'),
+              subtitle: const Text('Simpan semua data ke file JSON'),
             ),
           ),
           const SizedBox(height: 12),
           CustomCard(
             padding: EdgeInsets.zero,
             onTap: () => _exportCsv(context),
-            child: const ListTile(
-              leading: Icon(Icons.table_chart_outlined),
-              title: Text('Ekspor CSV'),
-              subtitle: Text('Semua transaksi, untuk dibuka di spreadsheet'),
+            child: ListTile(
+              leading: const EmojiTile('📊'),
+              title: const Text('Ekspor CSV'),
+              subtitle: const Text('Semua transaksi, untuk dibuka di spreadsheet'),
             ),
           ),
           const SizedBox(height: 12),
           CustomCard(
             padding: EdgeInsets.zero,
             onTap: () => _restore(context),
-            child: const ListTile(
-              leading: Icon(Icons.restore),
-              title: Text('Pulihkan data'),
-              subtitle: Text('Ganti data dengan isi file cadangan'),
+            child: ListTile(
+              leading: const EmojiTile('♻️'),
+              title: const Text('Pulihkan data'),
+              subtitle: const Text('Ganti data dengan isi file cadangan'),
             ),
           ),
           const SizedBox(height: 12),
@@ -248,11 +274,11 @@ class SettingsScreen extends StatelessWidget {
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const OnlineScreen()),
             ),
-            child: const ListTile(
-              leading: Icon(Icons.cloud_outlined),
-              title: Text('Cadangan online'),
-              subtitle: Text('Simpan dan pulihkan lewat server'),
-              trailing: Icon(Icons.chevron_right),
+            child: ListTile(
+              leading: const EmojiTile('☁️'),
+              title: const Text('Cadangan online'),
+              subtitle: const Text('Simpan dan pulihkan lewat server'),
+              trailing: const Icon(Icons.chevron_right),
             ),
           ),
           const SizedBox(height: 12),
@@ -261,7 +287,7 @@ class SettingsScreen extends StatelessWidget {
             child: ValueListenableBuilder<bool>(
               valueListenable: ThemeController.isDark,
               builder: (context, isDark, _) => SwitchListTile(
-                secondary: const Icon(Icons.dark_mode_outlined),
+                secondary: const EmojiTile('🌙'),
                 title: const Text('Mode gelap'),
                 value: isDark,
                 onChanged: ThemeController.setDark,
@@ -275,12 +301,12 @@ class SettingsScreen extends StatelessWidget {
             padding: EdgeInsets.zero,
             onTap: () => _wipe(context),
             child: ListTile(
-              leading: Icon(Icons.delete_forever, color: AppColors.danger),
+              leading: EmojiTile('🗑️', color: AppColors.softPink),
               title: Text(
                 'Hapus seluruh data',
                 style: TextStyle(color: AppColors.danger),
               ),
-              subtitle: Text('Mulai lagi dari pengaturan awal'),
+              subtitle: const Text('Mulai lagi dari pengaturan awal'),
             ),
           ),
         ],

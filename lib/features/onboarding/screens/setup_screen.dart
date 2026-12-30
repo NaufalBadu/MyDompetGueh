@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/hero_card.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
@@ -143,10 +143,21 @@ class _SetupScreenState extends State<SetupScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Isi sekali saja untuk memulai periode pertamamu.',
-                  style:
-                      text.bodyLarge?.copyWith(color: AppColors.textSecondary),
+                const HeroCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Kenalan dulu, yuk! 👋',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Text('Isi sekali saja untuk memulai periode pertamamu.'),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 24),
                 CustomInput(

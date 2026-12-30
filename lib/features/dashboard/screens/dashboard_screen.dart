@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../calendar/screens/calendar_screen.dart';
+import '../../../core/widgets/hero_card.dart';
+import '../../../core/widgets/emoji_tile.dart';
+import '../../../core/widgets/appear.dart';
 import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/budget_calculator.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -20,6 +24,7 @@ import '../../transactions/screens/add_transaction_screen.dart';
 import '../../transactions/screens/transaction_detail_screen.dart';
 import '../../transactions/widgets/transaction_tile.dart';
 import '../widgets/limit_card.dart';
+import '../widgets/quick_menu.dart';
 
 /// Saldo, jatah harian, status boros, sisa hari, dan transaksi terakhir.
 class DashboardScreen extends StatefulWidget {
@@ -81,118 +86,152 @@ class _DashboardScreenState extends State<DashboardScreen> {
       (t) => t.type == TransactionType.expense && t.billId == null,
     );
     final spent = spending.fold(0, (total, t) => total + t.amount);
+    int totalOf(TransactionType type) => provider.transactions
+        .where((t) => t.type == type)
+        .fold(0, (total, t) => total + t.amount);
     final spentToday = spending
         .where((t) => DateUtils.isSameDay(t.date, DateTime.now()))
         .fold(0, (total, t) => total + t.amount);
     final text = Theme.of(context).textTheme;
     final warnings = provider.limits.where((l) => l.needsWarning).toList();
 
+    final name = provider.userName;
+    final safeFunds = balance == null
+        ? 0
+        : BudgetCalculator.safeFunds(
+            balance: balance,
+            unpaidBills: unpaidBills,
+          );
+
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 68,
         // Nama aplikasi dipakai selama nama pengguna belum ada.
-        title: provider.userName == null
+        title: name == null
             ? const Text('DompetKos')
-            : _Greeting(name: provider.userName!),
+            : _Greeting(name: name),
         actions: [
-          IconButton(
-            tooltip: 'Patungan dan utang',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const DebtsScreen()),
+          if (name != null && name.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: EmojiTile(
+                name.characters.first.toUpperCase(),
+                color: AppColors.softPeach,
+              ),
             ),
-            icon: const Icon(Icons.handshake_outlined),
-          ),
-          IconButton(
-            tooltip: 'Target tabungan',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SavingsScreen()),
-            ),
-            icon: const Icon(Icons.savings_outlined),
-          ),
         ],
       ),
-      floatingActionButton: balance == null
-          ? null
-          : FloatingActionButton.extended(
-              heroTag: 'tambah_transaksi',
-              onPressed: _openAdd,
-              icon: const Icon(Icons.add),
-              label: const Text('Transaksi'),
-            ),
       body: balance == null
           ? _failed
               ? ErrorState(onRetry: _load)
               : const Center(child: CircularProgressIndicator())
-          : ListView(
-              // Ruang bawah supaya baris terakhir tidak tertutup tombol.
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
-              children: [
-                CustomCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Saldo saat ini',
-                        style: TextStyle(color: AppColors.textSecondary),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        CurrencyFormatter.format(balance),
-                        style: text.headlineMedium?.copyWith(
-                          color: balance < 0 ? AppColors.danger : null,
-                        ),
-                      ),
-                    ],
+          // Bukan ListView, supaya animasi muncul tidak terulang saat digulir.
+          : SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Appear(
+                    order: 0,
+                    child: _BalanceCard(
+                      balance: balance,
+                      income: totalOf(TransactionType.income),
+                      expense: totalOf(TransactionType.expense),
+                    ),
                   ),
-                ),
-                if (period != null) ...[
                   const SizedBox(height: 16),
+                  Appear(order: 1, child: _quickMenu()),
                   // Menunggu tagihan dimuat supaya angkanya tidak keliru.
-                  if (billProvider.period != null) ...[
-                    _AllowanceCard(
-                      safeFunds: BudgetCalculator.safeFunds(
-                        balance: balance,
-                        unpaidBills: unpaidBills,
-                      ),
-                      unpaidBills: unpaidBills,
-                      spentToday: spentToday,
-                      daysLeft: period.daysLeft(DateTime.now()),
-                    ),
+                  if (period != null && billProvider.period != null) ...[
                     const SizedBox(height: 16),
-                    _StatusCard(
-                      safeFunds: BudgetCalculator.safeFunds(
-                        balance: balance,
-                        unpaidBills: unpaidBills,
+                    Appear(
+                      order: 2,
+                      child: _MoodCard(
+                        safeFunds: safeFunds,
+                        spent: spent,
+                        spentToday: spentToday,
+                        daysElapsed: period.daysElapsed(DateTime.now()),
+                        daysLeft: period.daysLeft(DateTime.now()),
                       ),
-                      spent: spent,
-                      spentToday: spentToday,
-                      daysElapsed: period.daysElapsed(DateTime.now()),
-                      daysLeft: period.daysLeft(DateTime.now()),
                     ),
-                    const SizedBox(height: 16),
                   ],
-                  _DaysLeftCard(period: period),
+                  if (period != null) ...[
+                    const SizedBox(height: 16),
+                    Appear(
+                      order: 3,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (billProvider.period != null) ...[
+                            Expanded(
+                              child: _SafeFundsCard(
+                                safeFunds: safeFunds,
+                                unpaidBills: unpaidBills,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                          ],
+                          Expanded(child: _DaysLeftCard(period: period)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () => _open(const NewPeriodScreen()),
+                      icon: const Icon(Icons.autorenew),
+                      label: const Text('Mulai periode baru'),
+                    ),
+                  ],
+                  if (warnings.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    LimitCard(limits: warnings),
+                  ],
+                  const SizedBox(height: 24),
+                  Text('Transaksi terakhir', style: text.titleMedium),
+                  const SizedBox(height: 8),
+                  if (recent.isEmpty)
+                    Text(
+                      'Belum ada transaksi. Tekan Catat untuk mencatat.',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
+                  for (final transaction in recent)
+                    TransactionTile(
+                      transaction: transaction,
+                      categoryName:
+                          provider.categoryName(transaction.categoryId),
+                      onTap: () => _openDetail(transaction.id),
+                    ),
                 ],
-                if (warnings.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  LimitCard(limits: warnings),
-                ],
-                const SizedBox(height: 24),
-                Text('Transaksi terakhir', style: text.titleMedium),
-                const SizedBox(height: 8),
-                if (recent.isEmpty)
-                  Text(
-                    'Belum ada transaksi. Tekan tombol Transaksi untuk mencatat.',
-                    style: TextStyle(color: AppColors.textSecondary),
-                  ),
-                for (final transaction in recent)
-                  TransactionTile(
-                    transaction: transaction,
-                    categoryName:
-                        provider.categoryName(transaction.categoryId),
-                    onTap: () => _openDetail(transaction.id),
-                  ),
-              ],
+              ),
             ),
+    );
+  }
+
+  void _open(Widget page) {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => page));
+  }
+
+  Widget _quickMenu() {
+    final items = [
+      ('➕', 'Catat', AppColors.soft, _openAdd),
+      ('🐷', 'Tabungan', AppColors.softPeach, () => _open(const SavingsScreen())),
+      ('🤝', 'Patungan', AppColors.softPink, () => _open(const DebtsScreen())),
+      ('📅', 'Kalender', AppColors.softMint, () => _open(const CalendarScreen())),
+    ];
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (emoji, label, color, onTap) in items)
+          Expanded(
+            child: QuickMenuButton(
+              emoji: emoji,
+              label: label,
+              color: color,
+              onTap: onTap,
+            ),
+          ),
+      ],
     );
   }
 }
@@ -216,9 +255,79 @@ class _Greeting extends StatelessWidget {
           'Hai, $name! 👋',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleLarge,
+          style: Theme.of(context)
+              .textTheme
+              .titleLarge
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
       ],
+    );
+  }
+}
+
+class _BalanceCard extends StatelessWidget {
+  const _BalanceCard({
+    required this.balance,
+    required this.income,
+    required this.expense,
+  });
+
+  final int balance;
+  final int income;
+  final int expense;
+
+  @override
+  Widget build(BuildContext context) {
+    return HeroCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Angka bergerak naik atau turun setiap saldo berubah.
+          TweenAnimationBuilder<double>(
+            tween: Tween(end: balance.toDouble()),
+            duration: const Duration(milliseconds: 600),
+            curve: Curves.easeOut,
+            builder: (context, value, _) => HeroAmount(
+              label: 'Saldo saat ini',
+              value: CurrencyFormatter.format(value.round()),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(child: _glass('Pemasukan', income)),
+              const SizedBox(width: 12),
+              Expanded(child: _glass('Pengeluaran', expense)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _glass(String label, int amount) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, style: const TextStyle(fontSize: 12)),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              CurrencyFormatter.format(amount),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -238,6 +347,7 @@ class _DaysLeftCard extends StatelessWidget {
     };
 
     return CustomCard(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -245,62 +355,38 @@ class _DaysLeftCard extends StatelessWidget {
             'Kiriman berikutnya',
             style: TextStyle(color: AppColors.textSecondary),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(title, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(DateFormatter.panjang(period.expectedEndDate)),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const NewPeriodScreen(),
-              ),
-            ),
-            icon: const Icon(Icons.autorenew),
-            label: const Text('Mulai periode baru'),
-          ),
         ],
       ),
     );
   }
 }
 
-class _AllowanceCard extends StatelessWidget {
-  const _AllowanceCard({
-    required this.safeFunds,
-    required this.unpaidBills,
-    required this.spentToday,
-    required this.daysLeft,
-  });
+class _SafeFundsCard extends StatelessWidget {
+  const _SafeFundsCard({required this.safeFunds, required this.unpaidBills});
 
   final int safeFunds;
   final int unpaidBills;
-  final int spentToday;
-  final int daysLeft;
 
   @override
   Widget build(BuildContext context) {
-    final allowance = BudgetCalculator.dailyAllowance(
-      safeFunds: safeFunds,
-      spentToday: spentToday,
-      daysLeft: daysLeft,
-    );
     final muted = TextStyle(color: AppColors.textSecondary);
 
     return CustomCard(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Jatah harian', style: muted),
-          const SizedBox(height: 8),
           Text(
-            CurrencyFormatter.format(allowance),
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: safeFunds > 0 ? AppColors.primary : AppColors.danger,
+            'Dana aman ${CurrencyFormatter.format(safeFunds)}',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: safeFunds > 0 ? AppColors.success : AppColors.danger,
                 ),
           ),
-          const SizedBox(height: 12),
-          Text('Dana aman ${CurrencyFormatter.format(safeFunds)}'),
+          const SizedBox(height: 6),
           Text(
             'Tagihan belum dibayar ${CurrencyFormatter.format(unpaidBills)}',
             style: muted,
@@ -319,8 +405,9 @@ class _AllowanceCard extends StatelessWidget {
   }
 }
 
-class _StatusCard extends StatelessWidget {
-  const _StatusCard({
+/// Pesan hemat, waspada, atau boros beserta jatah hari ini.
+class _MoodCard extends StatelessWidget {
+  const _MoodCard({
     required this.safeFunds,
     required this.spent,
     required this.spentToday,
@@ -343,23 +430,25 @@ class _StatusCard extends StatelessWidget {
       daysElapsed: daysElapsed,
       daysLeft: daysLeft,
     );
-    final (title, icon, color) = switch (status) {
+    final (emoji, title, background) = switch (status) {
       SpendingStatus.safe => (
-          'Aman',
-          Icons.check_circle_outline,
-          AppColors.primary,
+          '🌱',
+          'Aman, pertahankan!',
+          AppColors.softMint,
         ),
       SpendingStatus.warning => (
-          'Waspada',
-          Icons.warning_amber,
-          AppColors.warning,
+          '👀',
+          'Waspada, pelan-pelan',
+          AppColors.softPeach,
         ),
-      SpendingStatus.danger => (
-          'Boros',
-          Icons.error_outline,
-          AppColors.danger,
-        ),
+      SpendingStatus.danger => ('🔥', 'Boros, rem dulu', AppColors.softPink),
     };
+    final allowance = BudgetCalculator.dailyAllowance(
+      safeFunds: safeFunds,
+      spentToday: spentToday,
+      daysLeft: daysLeft,
+    );
+    final left = allowance - spentToday;
     final average = BudgetCalculator.averageDaily(
       spent: spent,
       daysElapsed: daysElapsed,
@@ -376,33 +465,52 @@ class _StatusCard extends StatelessWidget {
       > 365 => 'Uang diperkirakan bertahan lebih dari setahun.',
       _ => 'Uang diperkirakan bertahan $lasts hari.',
     };
+    final muted = TextStyle(color: AppColors.textSecondary);
 
-    return CustomCard(
-      child: Column(
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(icon, color: color),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(color: color),
-              ),
-            ],
+          // Emoji memantul setiap statusnya berganti.
+          TweenAnimationBuilder<double>(
+            key: ValueKey(status),
+            tween: Tween(begin: 0.4, end: 1),
+            duration: const Duration(milliseconds: 700),
+            curve: Curves.elasticOut,
+            builder: (context, scale, child) =>
+                Transform.scale(scale: scale, child: child),
+            child: Text(
+              emoji,
+              textScaler: TextScaler.noScaling,
+              style: const TextStyle(fontSize: 34),
+            ),
           ),
-          const SizedBox(height: 12),
-          Text(prediction),
-          Text(
-            'Rata-rata ${CurrencyFormatter.format(average)} per hari',
-            style: TextStyle(color: AppColors.textSecondary),
-          ),
-          Text(
-            'Belanja hari ini ${CurrencyFormatter.format(spentToday)}',
-            style: TextStyle(color: AppColors.textSecondary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  'Jatah hari ini ${CurrencyFormatter.format(allowance)}, '
+                  '${left < 0 ? 'lewat' : 'masih'} '
+                  '${CurrencyFormatter.format(left.abs())}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 4),
+                Text(prediction, style: muted),
+                Text(
+                  'Rata-rata ${CurrencyFormatter.format(average)} per hari',
+                  style: muted,
+                ),
+              ],
+            ),
           ),
         ],
       ),

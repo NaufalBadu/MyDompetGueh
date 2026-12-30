@@ -134,6 +134,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               categoryName: provider.categoryName(t.categoryId),
               subtitle: t.note,
               showDate: false,
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               // Periode lama hanya bisa dilihat.
               onTap: t.periodId == provider.period?.id
                   ? () => Navigator.of(context).push(
@@ -183,7 +184,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  dot(TransactionType.income, AppColors.primary),
+                  dot(TransactionType.income, AppColors.success),
                   dot(TransactionType.expense, AppColors.danger),
                 ],
               ),

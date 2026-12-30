@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/emoji_tile.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_button.dart';
@@ -232,10 +233,13 @@ class _OnlineScreenState extends State<OnlineScreen> {
     return Column(
       children: [
         if (_busy) const LinearProgressIndicator(),
-        ListTile(
-          leading: const Icon(Icons.account_circle_outlined),
-          title: Text(account.name),
-          subtitle: Text(account.email),
+        Card(
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: ListTile(
+            leading: const EmojiTile('☁️'),
+            title: Text(account.name),
+            subtitle: Text(account.email),
+          ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),

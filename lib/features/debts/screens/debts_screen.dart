@@ -4,7 +4,6 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
-import '../../../core/widgets/custom_card.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
 import '../models/debt.dart';
@@ -136,7 +135,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
           color: debt.isPaid
               ? AppColors.textSecondary
               : owedToMe
-                  ? AppColors.primary
+                  ? AppColors.success
                   : AppColors.danger,
           decoration: debt.isPaid ? TextDecoration.lineThrough : null,
         ),
@@ -146,6 +145,30 @@ class _DebtsScreenState extends State<DebtsScreen> {
         tooltip: 'Hapus catatan',
         onPressed: () => _delete(debt),
         icon: const Icon(Icons.delete_outline),
+      ),
+    );
+  }
+
+  Widget _summary(String label, int amount, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              CurrencyFormatter.format(amount),
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -169,22 +192,27 @@ class _DebtsScreenState extends State<DebtsScreen> {
               : ListView(
                   padding: const EdgeInsets.all(8),
                   children: [
-                    CustomCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            'Belum dibayar ke kamu: '
-                            '${CurrencyFormatter.format(_unpaid(debts, DebtDirection.owedToMe))}',
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _summary(
+                            'Belum dibayar ke kamu',
+                            _unpaid(debts, DebtDirection.owedToMe),
+                            AppColors.softMint,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Belum kamu bayar: '
-                            '${CurrencyFormatter.format(_unpaid(debts, DebtDirection.iOwe))}',
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _summary(
+                            'Belum kamu bayar',
+                            _unpaid(debts, DebtDirection.iOwe),
+                            AppColors.softPink,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: 8),
                     for (final debt in debts) _tile(debt),
                   ],
                 ),

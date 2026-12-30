@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/constants/app_colors.dart';
+import '../../../core/utils/category_emoji.dart';
+import '../../../core/widgets/pill_choice.dart';
+import '../../../core/widgets/success_overlay.dart';
 import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
@@ -136,8 +140,13 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         }
       }
     }
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    // Peringatan batas tetap di bawah layar, selain itu cukup centang.
+    if (message == 'Transaksi tersimpan.') {
+      showSuccess(Overlay.of(context, rootOverlay: true), message);
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
     Navigator.of(context).pop();
   }
 
@@ -196,21 +205,45 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 ),
                 gap,
                 // Key per jenis supaya pilihan lama tidak terbawa.
-                DropdownButtonFormField<int>(
+                FormField<int>(
                   key: ValueKey(_type),
                   initialValue: _categoryId,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Kategori'),
-                  items: [
-                    for (final category in _categories)
-                      DropdownMenuItem(
-                        value: category.id,
-                        child: Text(category.name),
-                      ),
-                  ],
-                  onChanged: (value) => _categoryId = value,
                   validator: (value) =>
                       value == null ? 'Pilih kategori' : null,
+                  builder: (field) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Kategori',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          for (final category in _categories)
+                            PillChoice(
+                              label: '${categoryEmoji(category.name)} '
+                                  '${category.name}',
+                              selected: field.value == category.id,
+                              onTap: () {
+                                _categoryId = category.id;
+                                field.didChange(category.id);
+                              },
+                            ),
+                        ],
+                      ),
+                      if (field.hasError)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            field.errorText!,
+                            style: TextStyle(color: AppColors.danger),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
                 gap,
                 CustomInput(

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/utils/category_emoji.dart';
+import '../../../core/widgets/emoji_tile.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -158,37 +160,44 @@ class _CategoryScreenState extends State<CategoryScreen> {
           ),
           const SizedBox(height: 8),
           for (final category in categories)
-            ListTile(
-              leading: Icon(Icons.circle, color: hexColor(category.color)),
-              title: Text(category.name),
-              subtitle: Text(_subtitle(provider, category)),
-              onTap: category.isDefault ? null : () => _openForm(category),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (category.type == TransactionType.expense)
-                    IconButton(
-                      tooltip: 'Atur batas',
-                      onPressed: () => _setLimit(category),
-                      icon: Icon(
-                        Icons.speed,
-                        color: category.budgetLimit == null
-                            ? null
-                            : AppColors.primary,
+            Card(
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: EmojiTile(
+                  categoryEmoji(category.name),
+                  color: hexColor(category.color).withValues(alpha: 0.18),
+                ),
+                title: Text(category.name),
+                subtitle: Text(_subtitle(provider, category)),
+                onTap: category.isDefault ? null : () => _openForm(category),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (category.type == TransactionType.expense)
+                      IconButton(
+                        tooltip: 'Atur batas',
+                        onPressed: () => _setLimit(category),
+                        icon: Icon(
+                          Icons.speed,
+                          color: category.budgetLimit == null
+                              ? null
+                              : AppColors.primary,
+                        ),
                       ),
-                    ),
-                  if (category.isDefault)
-                    const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Icon(Icons.lock_outline),
-                    )
-                  else
-                    IconButton(
-                      tooltip: 'Hapus kategori',
-                      onPressed: () => _delete(category),
-                      icon: const Icon(Icons.delete_outline),
-                    ),
-                ],
+                    if (category.isDefault)
+                      const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Icon(Icons.lock_outline),
+                      )
+                    else
+                      IconButton(
+                        tooltip: 'Hapus kategori',
+                        onPressed: () => _delete(category),
+                        icon: const Icon(Icons.delete_outline),
+                      ),
+                  ],
+                ),
               ),
             ),
         ],

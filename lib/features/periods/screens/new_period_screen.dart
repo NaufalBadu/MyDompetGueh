@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/hero_card.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -143,10 +144,11 @@ class _NewPeriodScreenState extends State<NewPeriodScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Sisa saldo periode ini', style: muted),
-                Text(
-                  CurrencyFormatter.format(_oldBalance),
-                  style: text.titleLarge,
+                HeroCard(
+                  child: HeroAmount(
+                    label: 'Sisa saldo periode ini',
+                    value: CurrencyFormatter.format(_oldBalance),
+                  ),
                 ),
                 gap,
                 if (_incomeToday > 0) ...[
@@ -189,10 +191,17 @@ class _NewPeriodScreenState extends State<NewPeriodScreen> {
                 gap,
                 ListenableBuilder(
                   listenable: _income,
-                  builder: (_, _) => Text(
-                    'Saldo awal baru '
-                    '${CurrencyFormatter.format(_oldBalance + _incomeValue)}',
-                    style: text.titleMedium,
+                  builder: (_, _) => Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.softPeach,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      'Saldo awal baru '
+                      '${CurrencyFormatter.format(_oldBalance + _incomeValue)}',
+                      style: text.titleMedium,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
