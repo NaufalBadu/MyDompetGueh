@@ -101,7 +101,6 @@ test('cadangan tidak bisa diakses tanpa token sah', async () => {
     assert.equal((await send('/api/backups', { token })).status, 401);
   }
 
-  // Token sah lolos pemeriksaan. 404 karena isinya baru ada di tahap 35.
   const { body } = await send('/api/auth/login', { body: account });
-  assert.equal((await send('/api/backups', { token: body.token })).status, 404);
+  assert.equal((await send('/api/backups', { token: body.token })).status, 200);
 });

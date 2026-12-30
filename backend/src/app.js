@@ -2,6 +2,7 @@ const express = require('express');
 
 const { requireAuth } = require('./middleware/auth');
 const { authRouter } = require('./routes/auth');
+const { backupsRouter } = require('./routes/backups');
 
 /**
  * Aplikasi Express tanpa membuka port. [db] diberikan dari luar supaya bisa
@@ -22,8 +23,8 @@ function createApp({ db, jwtSecret }) {
   });
 
   app.use('/api/auth', authRouter({ db, jwtSecret }));
-  // Semua alamat cadangan wajib login. Isinya menyusul di tahap 35.
-  app.use('/api/backups', requireAuth(jwtSecret));
+  // Token diperiksa dulu, baru isi permintaan dibaca.
+  app.use('/api/backups', requireAuth(jwtSecret), backupsRouter({ db }));
 
   app.use((req, res) => {
     res.status(404).json({ message: 'Alamat tidak ditemukan' });
@@ -33,10 +34,13 @@ function createApp({ db, jwtSecret }) {
   app.use((error, req, res, next) => {
     console.error(error);
     if (res.headersSent) return next(error);
-    const status = error.status || 500;
-    res.status(status).json({
-      message: status < 500 ? 'Permintaan tidak valid' : 'Kesalahan server',
-    });
+    // MySQL menolak data yang melebihi max_allowed_packet.
+    const tooLarge =
+      error.status === 413 || error.code === 'ER_NET_PACKET_TOO_LARGE';
+    const status = tooLarge ? 413 : error.status || 500;
+    let message = status < 500 ? 'Permintaan tidak valid' : 'Kesalahan server';
+    if (tooLarge) message = 'Cadangan terlalu besar';
+    res.status(status).json({ message });
   });
 
   return app;
