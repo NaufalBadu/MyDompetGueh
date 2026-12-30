@@ -136,6 +136,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         unpaidBills: unpaidBills,
                       ),
                       unpaidBills: unpaidBills,
+                      spentToday: spentToday,
                       daysLeft: period.daysLeft(DateTime.now()),
                     ),
                     const SizedBox(height: 16),
@@ -224,17 +225,20 @@ class _AllowanceCard extends StatelessWidget {
   const _AllowanceCard({
     required this.safeFunds,
     required this.unpaidBills,
+    required this.spentToday,
     required this.daysLeft,
   });
 
   final int safeFunds;
   final int unpaidBills;
+  final int spentToday;
   final int daysLeft;
 
   @override
   Widget build(BuildContext context) {
     final allowance = BudgetCalculator.dailyAllowance(
       safeFunds: safeFunds,
+      spentToday: spentToday,
       daysLeft: daysLeft,
     );
     const muted = TextStyle(color: AppColors.textSecondary);

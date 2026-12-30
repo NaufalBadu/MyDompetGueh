@@ -2,8 +2,12 @@ import 'package:flutter_mydompet/core/utils/budget_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  int jatah(int dana, int hari) =>
-      BudgetCalculator.dailyAllowance(safeFunds: dana, daysLeft: hari);
+  int jatah(int dana, int hari, {int today = 0}) =>
+      BudgetCalculator.dailyAllowance(
+        safeFunds: dana,
+        spentToday: today,
+        daysLeft: hari,
+      );
 
   test('dana aman adalah saldo dikurangi tagihan', () {
     expect(
@@ -32,6 +36,14 @@ void main() {
     expect(jatah(75000, 1), 75000);
     expect(jatah(75000, 0), 75000);
     expect(jatah(75000, -3), 75000);
+  });
+
+  test('jatah tidak menyusut setelah belanja hari ini', () {
+    expect(jatah(600000, 20), 30000);
+    expect(jatah(570000, 20, today: 30000), 30000);
+    // Dana habis dipakai hari ini, dan dana yang sudah minus.
+    expect(jatah(0, 1, today: 50000), 50000);
+    expect(jatah(-10000, 5, today: 50000), 0);
   });
 
   test('rata-rata dan prediksi uang bertahan', () {

@@ -7,12 +7,17 @@ abstract final class BudgetCalculator {
   static int safeFunds({required int balance, required int unpaidBills}) =>
       balance - unpaidBills;
 
-  /// Jatah harian = dana aman / sisa hari, dibulatkan ke bawah.
-  /// Nol kalau dana aman habis atau minus. Di hari kiriman atau saat
-  /// kiriman terlambat, seluruh dana aman jadi jatah hari ini.
-  static int dailyAllowance({required int safeFunds, required int daysLeft}) {
-    if (safeFunds <= 0) return 0;
-    return safeFunds ~/ (daysLeft < 1 ? 1 : daysLeft);
+  /// Jatah hari ini = (dana aman + belanja harian hari ini) / sisa hari,
+  /// dibulatkan ke bawah. Belanja hari ini ditambahkan lagi supaya jatah
+  /// tidak menyusut setiap kali belanja. Nol kalau dana aman minus. Di hari
+  /// kiriman atau saat kiriman terlambat, pembaginya satu hari.
+  static int dailyAllowance({
+    required int safeFunds,
+    required int spentToday,
+    required int daysLeft,
+  }) {
+    if (safeFunds < 0) return 0;
+    return (safeFunds + spentToday) ~/ (daysLeft < 1 ? 1 : daysLeft);
   }
 
   /// Rata-rata pengeluaran per hari sejak periode mulai.
@@ -52,8 +57,11 @@ abstract final class BudgetCalculator {
     );
     if (lasts != null && lasts * 4 < days * 3) return SpendingStatus.danger;
 
-    // Jatah dihitung dari dana sebelum belanja hari ini.
-    final todayAllowance = (safeFunds + spentToday) ~/ days;
+    final todayAllowance = dailyAllowance(
+      safeFunds: safeFunds,
+      spentToday: spentToday,
+      daysLeft: daysLeft,
+    );
     if ((lasts != null && lasts < days) || spentToday > todayAllowance) {
       return SpendingStatus.warning;
     }
