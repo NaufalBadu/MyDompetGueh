@@ -9,6 +9,7 @@ import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_card.dart';
 import '../../bills/models/bill.dart';
 import '../../bills/providers/bill_provider.dart';
+import '../../debts/screens/debts_screen.dart';
 import '../../periods/models/period.dart';
 import '../../periods/screens/new_period_screen.dart';
 import '../../savings/screens/savings_screen.dart';
@@ -77,6 +78,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
       appBar: AppBar(
         title: const Text('DompetKos'),
         actions: [
+          IconButton(
+            tooltip: 'Patungan dan utang',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const DebtsScreen()),
+            ),
+            icon: const Icon(Icons.handshake_outlined),
+          ),
           IconButton(
             tooltip: 'Target tabungan',
             onPressed: () => Navigator.of(context).push(

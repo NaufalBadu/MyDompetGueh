@@ -15,6 +15,7 @@ class DataResetService {
       // Tabel yang merujuk tabel lain dihapus lebih dulu.
       for (final table in [
         Tables.savingsGoals,
+        Tables.debts,
         Tables.transactions,
         Tables.bills,
         Tables.categories,

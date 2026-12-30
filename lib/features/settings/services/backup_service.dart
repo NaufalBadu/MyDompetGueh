@@ -4,6 +4,7 @@ import '../../../core/database/database_helper.dart';
 import '../../../core/database/database_tables.dart';
 import '../../../core/models/transaction_type.dart';
 import '../../bills/models/bill.dart';
+import '../../debts/models/debt.dart';
 import '../../onboarding/models/app_user.dart';
 import '../../periods/models/period.dart';
 import '../../savings/models/savings_goal.dart';
@@ -35,6 +36,7 @@ class BackupService {
     Tables.bills,
     Tables.transactions,
     Tables.savingsGoals,
+    Tables.debts,
   ];
 
   final DatabaseHelper _helper;
@@ -70,7 +72,9 @@ class BackupService {
       final tables = {
         for (final table in _tables)
           table: [
-            for (final row in source[table] as List)
+            // Cadangan lama belum punya tabel utang.
+            for (final row in (source[table] ??
+                (table == Tables.debts ? const <Object>[] : null)) as List)
               Map<String, Object?>.from(row as Map),
           ],
       };
@@ -79,6 +83,7 @@ class BackupService {
       tables[Tables.users]!.forEach(AppUser.fromMap);
       tables[Tables.bills]!.forEach(Bill.fromMap);
       tables[Tables.savingsGoals]!.forEach(SavingsGoal.fromMap);
+      tables[Tables.debts]!.forEach(Debt.fromMap);
       tables[Tables.transactions]!.forEach(TransactionModel.fromMap);
       final periods = tables[Tables.periods]!.map(Period.fromMap).toList();
       final categories =

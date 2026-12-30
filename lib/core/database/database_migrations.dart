@@ -5,7 +5,7 @@ import 'database_tables.dart';
 /// Perubahan struktur database per versi. Versi lama jangan diubah,
 /// tambahkan versi baru supaya data pengguna tidak hilang.
 abstract final class DatabaseMigrations {
-  static const latestVersion = 2;
+  static const latestVersion = 3;
 
   static Future<void> migrate(Database db, int from, int to) async {
     for (var version = from + 1; version <= to; version++) {
@@ -14,6 +14,8 @@ abstract final class DatabaseMigrations {
           await _v1(db);
         case 2:
           await _v2(db);
+        case 3:
+          await _v3(db);
       }
     }
   }
@@ -23,6 +25,21 @@ abstract final class DatabaseMigrations {
     await db.execute(
       'ALTER TABLE ${Tables.categories} ADD COLUMN budget_limit INTEGER',
     );
+  }
+
+  /// Utang dan piutang dengan teman. Tidak terikat periode.
+  static Future<void> _v3(Database db) async {
+    await db.execute('''
+      CREATE TABLE ${Tables.debts} (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        friend_name TEXT NOT NULL,
+        amount INTEGER NOT NULL CHECK (amount > 0),
+        direction TEXT NOT NULL CHECK (direction IN ('owedToMe', 'iOwe')),
+        note TEXT,
+        date TEXT NOT NULL,
+        paid_at TEXT
+      )
+    ''');
   }
 
   static Future<void> _v1(Database db) async {

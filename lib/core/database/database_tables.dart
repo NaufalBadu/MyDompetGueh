@@ -6,4 +6,5 @@ abstract final class Tables {
   static const transactions = 'transactions';
   static const bills = 'bills';
   static const savingsGoals = 'savings_goals';
+  static const debts = 'debts';
 }
