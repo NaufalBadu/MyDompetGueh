@@ -20,6 +20,17 @@ Buka http://localhost:3000/api/health. Hasil yang benar:
 
 Tes (tidak butuh MySQL): `npm test`
 
+## Menghubungkan aplikasi
+
+Isi "Alamat server" di Pengaturan > Cadangan online:
+
+- Emulator Android: `http://10.0.2.2:3000` (sudah terisi)
+- HP asli satu Wi-Fi dengan laptop: `http://<IP laptop>:3000`. IP dilihat
+  lewat `ipconfig`, dan Windows Firewall perlu mengizinkan Node.js.
+
+`http` hanya untuk uji coba di jaringan sendiri. Setelah di-hosting pakai
+`https`.
+
 ## Akun
 
 | Method | Endpoint | Isi JSON | Balasan |

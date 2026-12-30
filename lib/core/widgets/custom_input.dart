@@ -13,6 +13,7 @@ class CustomInput extends StatelessWidget {
     this.prefixText,
     this.maxLines = 1,
     this.readOnly = false,
+    this.obscureText = false,
     this.onTap,
   });
 
@@ -24,6 +25,7 @@ class CustomInput extends StatelessWidget {
   final String? prefixText;
   final int maxLines;
   final bool readOnly;
+  final bool obscureText;
   final VoidCallback? onTap;
 
   @override
@@ -35,6 +37,7 @@ class CustomInput extends StatelessWidget {
       inputFormatters: inputFormatters,
       maxLines: maxLines,
       readOnly: readOnly,
+      obscureText: obscureText,
       onTap: onTap,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       decoration: InputDecoration(labelText: label, prefixText: prefixText),

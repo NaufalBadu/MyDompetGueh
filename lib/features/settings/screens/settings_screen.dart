@@ -8,6 +8,7 @@ import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_card.dart';
 import '../../../navigation/main_navigation.dart';
 import '../../bills/providers/bill_provider.dart';
+import '../../online/screens/online_screen.dart';
 import '../../onboarding/screens/setup_screen.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../services/backup_service.dart';
@@ -16,6 +17,7 @@ import '../services/data_reset_service.dart';
 import '../services/file_service.dart';
 import '../widgets/name_dialog.dart';
 import '../widgets/notification_card.dart';
+import '../widgets/restore_dialog.dart';
 import '../widgets/wipe_dialog.dart';
 import 'category_screen.dart';
 
@@ -104,28 +106,7 @@ class SettingsScreen extends StatelessWidget {
       final data = service.parse(text);
       if (!context.mounted) return;
 
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: const Text('Pulihkan data?'),
-          content: Text(
-            'Cadangan ${DateFormatter.panjang(data.exportedAt)} berisi '
-            '${data.transactionCount} transaksi. Semua data sekarang akan '
-            'diganti.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialog).pop(false),
-              child: const Text('Batal'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dialog).pop(true),
-              child: const Text('Pulihkan'),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true) return;
+      if (!await confirmRestore(context, data)) return;
 
       await service.restore(data);
       await transactions.load();
@@ -254,6 +235,19 @@ class SettingsScreen extends StatelessWidget {
               leading: Icon(Icons.restore),
               title: Text('Pulihkan data'),
               subtitle: Text('Ganti data dengan isi file cadangan'),
+            ),
+          ),
+          const SizedBox(height: 12),
+          CustomCard(
+            padding: EdgeInsets.zero,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const OnlineScreen()),
+            ),
+            child: const ListTile(
+              leading: Icon(Icons.cloud_outlined),
+              title: Text('Cadangan online'),
+              subtitle: Text('Simpan dan pulihkan lewat server'),
+              trailing: Icon(Icons.chevron_right),
             ),
           ),
           const SizedBox(height: 12),
