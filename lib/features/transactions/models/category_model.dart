@@ -8,6 +8,7 @@ class CategoryModel {
     required this.color,
     required this.type,
     this.isDefault = false,
+    this.budgetLimit,
   });
 
   factory CategoryModel.fromMap(Map<String, Object?> map) => CategoryModel(
@@ -17,6 +18,7 @@ class CategoryModel {
         color: map['color'] as String,
         type: TransactionType.values.byName(map['type'] as String),
         isDefault: map['is_default'] == 1,
+        budgetLimit: map['budget_limit'] as int?,
       );
 
   final int? id;
@@ -26,6 +28,9 @@ class CategoryModel {
   final TransactionType type;
   final bool isDefault;
 
+  /// Batas pengeluaran per periode, hanya untuk kategori pengeluaran.
+  final int? budgetLimit;
+
   Map<String, Object?> toMap() => {
         'id': ?id,
         'name': name,
@@ -33,5 +38,7 @@ class CategoryModel {
         'color': color,
         'type': type.name,
         'is_default': isDefault ? 1 : 0,
+        // Hanya ditulis kalau ada, supaya pembaruan lain tidak menghapusnya.
+        'budget_limit': ?budgetLimit,
       };
 }

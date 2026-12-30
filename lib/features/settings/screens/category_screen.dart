@@ -3,10 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/models/transaction_type.dart';
+import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/hex_color.dart';
 import '../../transactions/models/category_model.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../widgets/category_dialog.dart';
+import '../widgets/limit_dialog.dart';
 
 /// Tambah, ubah, dan hapus kategori.
 class CategoryScreen extends StatefulWidget {
@@ -50,6 +52,31 @@ class _CategoryScreenState extends State<CategoryScreen> {
               color: result.color,
             ),
     );
+  }
+
+  Future<void> _setLimit(CategoryModel category) async {
+    final provider = context.read<TransactionProvider>();
+    final result = await showDialog<int>(
+      context: context,
+      builder: (_) => LimitDialog(
+        name: category.name,
+        initial: category.budgetLimit,
+      ),
+    );
+    if (result == null) return;
+    await _run(
+      () => provider.setCategoryLimit(category.id!, result == 0 ? null : result),
+    );
+  }
+
+  String _subtitle(TransactionProvider provider, CategoryModel category) {
+    final usage = category.isDefault
+        ? 'Bawaan'
+        : 'Dipakai ${provider.categoryUsage(category.id!)} transaksi';
+    final limit = category.budgetLimit;
+    return limit == null
+        ? usage
+        : '$usage\nBatas ${CurrencyFormatter.format(limit)}';
   }
 
   Future<void> _delete(CategoryModel category) async {
@@ -133,20 +160,35 @@ class _CategoryScreenState extends State<CategoryScreen> {
             ListTile(
               leading: Icon(Icons.circle, color: hexColor(category.color)),
               title: Text(category.name),
-              subtitle: Text(
-                category.isDefault
-                    ? 'Bawaan'
-                    : 'Dipakai ${provider.categoryUsage(category.id!)} '
-                        'transaksi',
-              ),
+              subtitle: Text(_subtitle(provider, category)),
               onTap: category.isDefault ? null : () => _openForm(category),
-              trailing: category.isDefault
-                  ? const Icon(Icons.lock_outline)
-                  : IconButton(
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (category.type == TransactionType.expense)
+                    IconButton(
+                      tooltip: 'Atur batas',
+                      onPressed: () => _setLimit(category),
+                      icon: Icon(
+                        Icons.speed,
+                        color: category.budgetLimit == null
+                            ? null
+                            : AppColors.primary,
+                      ),
+                    ),
+                  if (category.isDefault)
+                    const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Icon(Icons.lock_outline),
+                    )
+                  else
+                    IconButton(
                       tooltip: 'Hapus kategori',
                       onPressed: () => _delete(category),
                       icon: const Icon(Icons.delete_outline),
                     ),
+                ],
+              ),
             ),
         ],
       ),

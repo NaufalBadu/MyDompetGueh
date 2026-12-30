@@ -10,6 +10,7 @@ import '../models/category_model.dart';
 import '../models/transaction_model.dart';
 import '../repositories/category_repository.dart';
 import '../repositories/transaction_repository.dart';
+import '../services/category_limit.dart';
 
 /// Saldo dan transaksi periode aktif.
 class TransactionProvider extends ChangeNotifier {
@@ -157,6 +158,14 @@ class TransactionProvider extends ChangeNotifier {
         type: original.type,
       ),
     );
+    await load();
+  }
+
+  /// Batas kategori pada periode berjalan.
+  List<CategoryLimit> get limits => categoryLimits(allCategories, transactions);
+
+  Future<void> setCategoryLimit(int id, int? limit) async {
+    await _categories.setLimit(id, limit);
     await load();
   }
 

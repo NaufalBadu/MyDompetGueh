@@ -5,15 +5,24 @@ import 'database_tables.dart';
 /// Perubahan struktur database per versi. Versi lama jangan diubah,
 /// tambahkan versi baru supaya data pengguna tidak hilang.
 abstract final class DatabaseMigrations {
-  static const latestVersion = 1;
+  static const latestVersion = 2;
 
   static Future<void> migrate(Database db, int from, int to) async {
     for (var version = from + 1; version <= to; version++) {
       switch (version) {
         case 1:
           await _v1(db);
+        case 2:
+          await _v2(db);
       }
     }
+  }
+
+  /// Batas pengeluaran per periode. Null berarti tanpa batas.
+  static Future<void> _v2(Database db) async {
+    await db.execute(
+      'ALTER TABLE ${Tables.categories} ADD COLUMN budget_limit INTEGER',
+    );
   }
 
   static Future<void> _v1(Database db) async {

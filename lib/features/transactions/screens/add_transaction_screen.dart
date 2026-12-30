@@ -127,6 +127,14 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       return;
     }
     if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    if (_type == TransactionType.expense) {
+      for (final limit in _provider.limits) {
+        if (limit.category.id == _categoryId && limit.needsWarning) {
+          messenger.showSnackBar(SnackBar(content: Text(limit.message)));
+        }
+      }
+    }
     Navigator.of(context).pop();
   }
 

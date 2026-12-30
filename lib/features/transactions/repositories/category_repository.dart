@@ -44,6 +44,17 @@ class CategoryRepository {
     });
   }
 
+  /// Null menghapus batas. Kategori bawaan juga boleh dibatasi.
+  Future<void> setLimit(int id, int? limit) async {
+    final db = await _helper.database;
+    await db.update(
+      Tables.categories,
+      {'budget_limit': limit},
+      where: 'id = ? AND type = ?',
+      whereArgs: [id, TransactionType.expense.name],
+    );
+  }
+
   /// Ditolak kalau kategori bawaan atau sudah dipakai transaksi.
   Future<void> delete(int id) async {
     final db = await _helper.database;

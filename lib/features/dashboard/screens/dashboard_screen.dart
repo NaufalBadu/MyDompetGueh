@@ -16,6 +16,7 @@ import '../../transactions/providers/transaction_provider.dart';
 import '../../transactions/screens/add_transaction_screen.dart';
 import '../../transactions/screens/transaction_detail_screen.dart';
 import '../../transactions/widgets/transaction_tile.dart';
+import '../widgets/limit_card.dart';
 
 /// Saldo, jatah harian, status boros, sisa hari, dan transaksi terakhir.
 class DashboardScreen extends StatefulWidget {
@@ -70,6 +71,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         .where((t) => DateUtils.isSameDay(t.date, DateTime.now()))
         .fold(0, (total, t) => total + t.amount);
     final text = Theme.of(context).textTheme;
+    final warnings = provider.limits.where((l) => l.needsWarning).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -142,6 +144,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 16),
                   ],
                   _DaysLeftCard(period: period),
+                ],
+                if (warnings.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  LimitCard(limits: warnings),
                 ],
                 const SizedBox(height: 24),
                 Text('Transaksi terakhir', style: text.titleMedium),
