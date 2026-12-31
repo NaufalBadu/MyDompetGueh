@@ -10,6 +10,7 @@ import 'core/utils/date_formatter.dart';
 import 'features/bills/providers/bill_provider.dart';
 import 'features/notifications/services/notification_service.dart';
 import 'features/onboarding/services/onboarding_prefs.dart';
+import 'features/online/services/auto_backup.dart';
 import 'features/onboarding/services/setup_service.dart';
 import 'features/transactions/providers/transaction_provider.dart';
 
@@ -21,6 +22,10 @@ Future<void> main() async {
   final onboardingDone = await OnboardingPrefs.isDone();
   final setupNeeded = await SetupService(DatabaseHelper.instance).isNeeded();
   final notifications = NotificationService.instance;
+  final backup = AutoBackup.instance;
+  // Dikirim saat aplikasi ditinggalkan, dan dicoba lagi saat dibuka.
+  AppLifecycleListener(onHide: backup.run, onResume: backup.run);
+  backup.schedule();
   runApp(
     // Di atas MaterialApp supaya terbaca juga oleh halaman yang di-push.
     MultiProvider(
@@ -28,11 +33,13 @@ Future<void> main() async {
         ChangeNotifierProvider(
           // Setiap data berubah, jadwal notifikasi disusun ulang.
           create: (_) => TransactionProvider(DatabaseHelper.instance)
-            ..addListener(notifications.sync),
+            ..addListener(notifications.sync)
+            ..addListener(backup.schedule),
         ),
         ChangeNotifierProvider(
           create: (_) => BillProvider(DatabaseHelper.instance)
-            ..addListener(notifications.sync),
+            ..addListener(notifications.sync)
+            ..addListener(backup.schedule),
         ),
       ],
       child: DompetKosApp(

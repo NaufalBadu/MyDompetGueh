@@ -114,6 +114,7 @@ class SettingsScreen extends StatelessWidget {
       if (!await confirmRestore(context, data)) return;
 
       await service.restore(data);
+      await SessionStore.forgetAutoBackup();
       await transactions.load();
       await bills.load();
       show('Data berhasil dipulihkan.');

@@ -89,11 +89,12 @@ class ApiClient {
         ],
       );
 
-  Future<void> upload({required String name, required String data}) => _send(
+  /// Mengembalikan id cadangan yang baru.
+  Future<int> upload({required String name, required String data}) => _send(
         'POST',
         '/backups',
         body: {'name': name, 'data': data},
-        read: (_) {},
+        read: (data) => (data as Map<String, Object?>)['id'] as int,
       );
 
   /// Teks JSON cadangan, sama dengan file ekspor.

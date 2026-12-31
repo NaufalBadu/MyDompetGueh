@@ -24,6 +24,10 @@ abstract final class SessionStore {
   static const _token = 'online_token';
   static const _name = 'online_name';
   static const _email = 'online_email';
+  static const _autoOn = 'online_auto';
+  static const _autoId = 'online_auto_id';
+  static const _autoPrint = 'online_auto_fingerprint';
+  static const _autoAt = 'online_auto_at';
 
   static Future<Session> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -54,5 +58,43 @@ abstract final class SessionStore {
     await prefs.remove(_token);
     await prefs.remove(_name);
     await prefs.remove(_email);
+    await forgetAutoBackup();
+  }
+
+  /// Menyala kecuali dimatikan pengguna.
+  static Future<bool> isAutoBackupOn() async =>
+      (await SharedPreferences.getInstance()).getBool(_autoOn) ?? true;
+
+  static Future<void> setAutoBackup(bool value) async =>
+      (await SharedPreferences.getInstance()).setBool(_autoOn, value);
+
+  static Future<int?> autoBackupId() async =>
+      (await SharedPreferences.getInstance()).getInt(_autoId);
+
+  static Future<String?> autoBackupFingerprint() async =>
+      (await SharedPreferences.getInstance()).getString(_autoPrint);
+
+  static Future<DateTime?> autoBackupTime() async {
+    final prefs = await SharedPreferences.getInstance();
+    return DateTime.tryParse(prefs.getString(_autoAt) ?? '');
+  }
+
+  static Future<void> saveAutoBackup(
+    int id,
+    String fingerprint,
+    DateTime at,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_autoId, id);
+    await prefs.setString(_autoPrint, fingerprint);
+    await prefs.setString(_autoAt, at.toIso8601String());
+  }
+
+  /// Cadangan otomatis berikutnya dibuat baru, yang lama tetap di server.
+  static Future<void> forgetAutoBackup() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_autoId);
+    await prefs.remove(_autoPrint);
+    await prefs.remove(_autoAt);
   }
 }

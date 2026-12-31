@@ -13,13 +13,18 @@ import '../../settings/widgets/restore_dialog.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../models/online_backup.dart';
 import '../services/api_client.dart';
+import '../services/auto_backup.dart';
 import '../services/session_store.dart';
 import '../widgets/auth_form.dart';
 import '../widgets/backup_name_dialog.dart';
 
 /// Login dan cadangan di server.
 class OnlineScreen extends StatefulWidget {
-  const OnlineScreen({super.key});
+  const OnlineScreen({super.key, this.onRestored});
+
+  /// Diisi saat dibuka dari pengaturan awal: cadangan terbaru langsung
+  /// ditawarkan, lalu ini dipanggil setelah dipulihkan.
+  final VoidCallback? onRestored;
 
   @override
   State<OnlineScreen> createState() => _OnlineScreenState();
@@ -33,6 +38,8 @@ class _OnlineScreenState extends State<OnlineScreen> {
   List<OnlineBackup>? _backups;
   String? _error;
   bool _busy = false;
+  bool _auto = true;
+  DateTime? _autoAt;
 
   ApiClient get _api => ApiClient(
         _session!.serverUrl,
@@ -80,6 +87,14 @@ class _OnlineScreenState extends State<OnlineScreen> {
   /// Gagal memuat ditampilkan di halaman, bukan hanya sebentar di bawah.
   Future<void> _load() async {
     if (mounted) setState(() => _error = null);
+    final auto = await SessionStore.isAutoBackupOn();
+    final autoAt = await SessionStore.autoBackupTime();
+    if (mounted) {
+      setState(() {
+        _auto = auto;
+        _autoAt = autoAt;
+      });
+    }
     try {
       final backups = await _api.listBackups();
       if (mounted) setState(() => _backups = backups);
@@ -101,24 +116,52 @@ class _OnlineScreenState extends State<OnlineScreen> {
     });
   }
 
-  Future<void> _signIn(AuthInput input) => _run(() async {
-        setState(() => _session = Session(serverUrl: input.serverUrl));
-        final name = input.name;
-        final account = name == null
-            ? await _api.login(email: input.email, password: input.password)
-            : await _api.register(
-                name: name,
-                email: input.email,
-                password: input.password,
-              );
-        await SessionStore.save(input.serverUrl, account);
-        if (!mounted) return;
-        setState(
-          () => _session =
-              Session(serverUrl: input.serverUrl, account: account),
-        );
-        await _load();
-      });
+  Future<void> _signIn(AuthInput input) async {
+    await _run(() async {
+      setState(() => _session = Session(serverUrl: input.serverUrl));
+      final name = input.name;
+      final account = name == null
+          ? await _api.login(email: input.email, password: input.password)
+          : await _api.register(
+              name: name,
+              email: input.email,
+              password: input.password,
+            );
+      await SessionStore.save(input.serverUrl, account);
+      if (!mounted) return;
+      setState(
+        () =>
+            _session = Session(serverUrl: input.serverUrl, account: account),
+      );
+      // Tidak melakukan apa-apa kalau HP ini belum punya data.
+      await AutoBackup.instance.run();
+      await _load();
+    });
+
+    final backups = _backups;
+    if (!mounted || widget.onRestored == null) return;
+    if (backups != null && backups.isNotEmpty) await _restore(backups.first);
+  }
+
+  Future<void> _setAuto(bool value) async {
+    await SessionStore.setAutoBackup(value);
+    if (!mounted) return;
+    setState(() => _auto = value);
+    if (value) await _run(_backupNow);
+  }
+
+  Future<void> _backupNow() async {
+    await AutoBackup.instance.run();
+    await _load();
+  }
+
+  String get _autoStatus {
+    final at = _autoAt;
+    if (at == null) return 'Terkirim sendiri setiap data berubah';
+    String two(int n) => '$n'.padLeft(2, '0');
+    return 'Terakhir ${DateFormatter.pendek(at)}, '
+        '${two(at.hour)}.${two(at.minute)}';
+  }
 
   Future<String?> _askName(String title, String initial) => showDialog<String>(
         context: context,
@@ -150,9 +193,12 @@ class _OnlineScreenState extends State<OnlineScreen> {
       if (!mounted || !await confirmRestore(context, data)) return;
 
       await service.restore(data);
+      // Data lama di server jangan tertimpa hasil pemulihan.
+      await SessionStore.forgetAutoBackup();
       await transactions.load();
       await bills.load();
       _show('Data berhasil dipulihkan.');
+      widget.onRestored?.call();
     });
   }
 
@@ -226,20 +272,33 @@ class _OnlineScreenState extends State<OnlineScreen> {
         if (_busy) const LinearProgressIndicator(),
         Card(
           margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: ListTile(
-            leading: const EmojiTile('☁️'),
-            title: Text(account.name),
-            subtitle: Text(account.email),
+          child: Column(
+            children: [
+              ListTile(
+                leading: const EmojiTile('☁️'),
+                title: Text(account.name),
+                subtitle: Text(account.email),
+              ),
+              if (widget.onRestored == null)
+                SwitchListTile(
+                  title: const Text('Cadangan otomatis'),
+                  subtitle: Text(_autoStatus),
+                  value: _auto,
+                  onChanged: _busy ? null : _setAuto,
+                ),
+            ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: CustomButton(
-            label: 'Unggah cadangan',
-            icon: Icons.cloud_upload_outlined,
-            onPressed: _busy ? null : _upload,
+        // HP yang belum punya data tidak perlu mengunggah.
+        if (widget.onRestored == null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: CustomButton(
+              label: 'Unggah cadangan',
+              icon: Icons.cloud_upload_outlined,
+              onPressed: _busy ? null : _upload,
+            ),
           ),
-        ),
         Expanded(
           child: switch ((_error, backups)) {
             (final String error, _) => SingleChildScrollView(

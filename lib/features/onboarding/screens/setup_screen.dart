@@ -7,6 +7,7 @@ import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_input.dart';
 import '../../../core/widgets/form_body.dart';
+import '../../online/screens/online_screen.dart';
 import '../services/setup_service.dart';
 import '../services/setup_validator.dart';
 
@@ -128,6 +129,20 @@ class _SetupScreenState extends State<SetupScreen> {
     );
   }
 
+  /// Untuk HP baru: masuk lalu ambil data dari server.
+  void _openRestore() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => OnlineScreen(
+          onRestored: () => Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute<void>(builder: (_) => widget.nextPage),
+            (_) => false,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     const gap = SizedBox(height: 16);
@@ -136,10 +151,19 @@ class _SetupScreenState extends State<SetupScreen> {
       body: Form(
         key: _formKey,
         child: FormBody(
-          footer: CustomButton(
-            label: 'Mulai',
-            isLoading: _isSaving,
-            onPressed: _submit,
+          footer: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CustomButton(
+                label: 'Mulai',
+                isLoading: _isSaving,
+                onPressed: _submit,
+              ),
+              TextButton(
+                onPressed: _isSaving ? null : _openRestore,
+                child: const Text('Sudah punya akun? Pulihkan data'),
+              ),
+            ],
           ),
           children: [
             const HeroCard(
