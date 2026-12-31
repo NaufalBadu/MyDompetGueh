@@ -80,7 +80,7 @@ class _SuccessState extends State<_Success>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    message,
+                    widget.message,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
