@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/utils/category_emoji.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/emoji_tile.dart';
+import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/hero_card.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -54,29 +57,16 @@ class _BillsScreenState extends State<BillsScreen> {
     final balance = context.read<TransactionProvider>().balance;
     final isShort = balance != null && balance < bill.amount;
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text('Bayar tagihan?'),
-        content: Text(
-          '${bill.name} sebesar ${CurrencyFormatter.format(bill.amount)} '
+    final confirmed = await showConfirm(
+      context,
+      emoji: '🧾',
+      title: 'Bayar tagihan?',
+      message: '${bill.name} ${CurrencyFormatter.format(bill.amount)} '
           'akan dicatat sebagai pengeluaran.'
           '${isShort ? '\n\nSaldo tidak cukup dan akan menjadi minus.' : ''}',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Bayar'),
-          ),
-        ],
-      ),
+      action: 'Bayar',
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     final bills = context.read<BillProvider>();
     final transactions = context.read<TransactionProvider>();
@@ -133,11 +123,22 @@ class _BillsScreenState extends State<BillsScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: HeroCard(
-        child: HeroAmount(
-          label: '${unpaid.length} tagihan belum dibayar',
-          value: CurrencyFormatter.format(
-            unpaid.fold(0, (total, b) => total + b.amount),
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            HeroAmount(
+              label: 'Belum dibayar',
+              value: CurrencyFormatter.format(
+                unpaid.fold(0, (total, b) => total + b.amount),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              unpaid.isEmpty
+                  ? 'Semua tagihan lunas'
+                  : '${unpaid.length} tagihan menunggu',
+            ),
+          ],
         ),
       ),
     );
@@ -155,36 +156,57 @@ class _BillsScreenState extends State<BillsScreen> {
       _ => ('Jatuh tempo $due', AppColors.textSecondary),
     };
 
-    final tile = ListTile(
-      // Tagihan lunas terikat transaksi, jadi tidak bisa diubah.
-      onTap: isPaid ? null : () => _openForm(bill),
-      leading: EmojiTile(
-        isPaid ? '✅' : '🧾',
-        color: isPaid ? AppColors.softMint : AppColors.softPeach,
-      ),
-      title: Text(bill.name),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            CurrencyFormatter.format(bill.amount),
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          Text(note, style: TextStyle(color: color)),
-        ],
-      ),
-      trailing: isPaid
-          ? null
-          : OutlinedButton(
-              onPressed: _isPaying ? null : () => _pay(bill),
-              child: const Text('Bayar'),
-            ),
-    );
-
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
       clipBehavior: Clip.antiAlias,
-      child: tile,
+      child: InkWell(
+        // Tagihan lunas terikat transaksi, jadi tidak bisa diubah.
+        onTap: isPaid ? null : () => _openForm(bill),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Row(
+                children: [
+                  EmojiTile(
+                    billEmoji(bill.name),
+                    color: isPaid ? AppColors.softMint : AppColors.softPeach,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          bill.name,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          note,
+                          style: TextStyle(fontSize: 12, color: color),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    CurrencyFormatter.format(bill.amount),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+              if (!isPaid) ...[
+                const SizedBox(height: 8),
+                PillButton(
+                  label: 'Bayar',
+                  onPressed: _isPaying ? null : () => _pay(bill),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -9,6 +9,8 @@ import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_input.dart';
+import '../../../core/widgets/form_body.dart';
+import '../../../core/widgets/pill_choice.dart';
 import '../models/category_model.dart';
 import '../models/transaction_model.dart';
 import '../providers/transaction_provider.dart';
@@ -132,20 +134,24 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     }
     if (!mounted) return;
     // Peringatan batas lebih penting daripada pesan berhasil.
-    var message = 'Transaksi tersimpan.';
+    String? warning;
     if (_type == TransactionType.expense) {
       for (final limit in _provider.limits) {
         if (limit.category.id == _categoryId && limit.needsWarning) {
-          message = limit.message;
+          warning = limit.message;
         }
       }
     }
     // Peringatan batas tetap di bawah layar, selain itu cukup centang.
-    if (message == 'Transaksi tersimpan.') {
-      showSuccess(Overlay.of(context, rootOverlay: true), message);
+    if (warning == null) {
+      final amount = CurrencyFormatter.parse(_amount.text)!;
+      showSuccess(
+        Overlay.of(context, rootOverlay: true),
+        'Transaksi ${CurrencyFormatter.format(amount)} sudah dicatat.',
+      );
     } else {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+          .showSnackBar(SnackBar(content: Text(warning)));
     }
     Navigator.of(context).pop();
   }
@@ -164,129 +170,127 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.transaction == null ? 'Tambah Transaksi' : 'Edit Transaksi',
+          widget.transaction == null ? 'Catat transaksi' : 'Edit transaksi',
         ),
       ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      body: Form(
+        key: _formKey,
+        child: FormBody(
+          footer: CustomButton(
+            label: 'Simpan',
+            isLoading: _isSaving,
+            onPressed: _submit,
+          ),
+          children: [
+            Wrap(
+              spacing: 8,
               children: [
-                SegmentedButton<TransactionType>(
-                  segments: const [
-                    ButtonSegment(
-                      value: TransactionType.expense,
-                      label: Text('Pengeluaran'),
-                      icon: Icon(Icons.arrow_upward),
-                    ),
-                    ButtonSegment(
-                      value: TransactionType.income,
-                      label: Text('Pemasukan'),
-                      icon: Icon(Icons.arrow_downward),
-                    ),
-                  ],
-                  selected: {_type},
-                  // Pembayaran tagihan selalu berupa pengeluaran.
-                  onSelectionChanged: widget.transaction?.billId != null
-                      ? null
-                      : (value) => _changeType(value.first),
-                ),
-                gap,
-                HeroCard(
-                  child: TextFormField(
-                    controller: _amount,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [RupiahInputFormatter()],
-                    validator: _validateAmount,
-                    cursorColor: Colors.white,
-                    style: const TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                    decoration: const InputDecoration(
-                      labelText: 'Nominal',
-                      prefixText: 'Rp ',
-                      // Selalu di atas supaya "Rp" terlihat sejak awal.
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      labelStyle: TextStyle(color: Colors.white),
-                      floatingLabelStyle: TextStyle(color: Colors.white),
-                      prefixStyle: TextStyle(
-                        fontSize: 22,
-                        color: Colors.white,
-                      ),
-                      errorStyle: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedErrorBorder: InputBorder.none,
-                    ),
+                for (final (label, type) in const [
+                  ('↑ Pengeluaran', TransactionType.expense),
+                  ('↓ Pemasukan', TransactionType.income),
+                ])
+                  PillChoice(
+                    label: label,
+                    selected: _type == type,
+                    onTap: () {
+                      // Pembayaran tagihan selalu berupa pengeluaran.
+                      if (_type == type ||
+                          widget.transaction?.billId != null) {
+                        return;
+                      }
+                      _changeType(type);
+                    },
                   ),
-                ),
-                gap,
-                // Key per jenis supaya pilihan lama tidak terbawa.
-                FormField<int>(
-                  key: ValueKey(_type),
-                  initialValue: _categoryId,
-                  validator: (value) =>
-                      value == null ? 'Pilih kategori' : null,
-                  builder: (field) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Kategori',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      CategoryGrid(
-                        categories: _categories,
-                        selected: field.value,
-                        onSelected: (id) {
-                          _categoryId = id;
-                          field.didChange(id);
-                        },
-                      ),
-                      if (field.hasError)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            field.errorText!,
-                            style: TextStyle(color: AppColors.danger),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                gap,
-                CustomInput(
-                  label: 'Tanggal',
-                  controller: _dateText,
-                  readOnly: true,
-                  onTap: _pickDate,
-                ),
-                gap,
-                CustomInput(
-                  label: 'Catatan (opsional)',
-                  controller: _note,
-                  maxLines: 2,
-                ),
-                const SizedBox(height: 24),
-                CustomButton(
-                  label: 'Simpan',
-                  isLoading: _isSaving,
-                  onPressed: _submit,
-                ),
               ],
             ),
-          ),
+            gap,
+            HeroCard(
+              child: TextFormField(
+                controller: _amount,
+                textAlign: TextAlign.center,
+                keyboardType: TextInputType.number,
+                inputFormatters: [RupiahInputFormatter()],
+                validator: _validateAmount,
+                cursorColor: Colors.white,
+                style: const TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Nominal',
+                  prefixText: 'Rp',
+                  // Selalu di atas supaya "Rp" terlihat sejak awal.
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  floatingLabelAlignment:
+                      FloatingLabelAlignment.center,
+                  labelStyle: TextStyle(color: Colors.white),
+                  floatingLabelStyle: TextStyle(color: Colors.white),
+                  prefixStyle: TextStyle(
+                    fontSize: 22,
+                    color: Colors.white,
+                  ),
+                  errorStyle: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                ),
+              ),
+            ),
+            gap,
+            // Key per jenis supaya pilihan lama tidak terbawa.
+            FormField<int>(
+              key: ValueKey(_type),
+              initialValue: _categoryId,
+              validator: (value) =>
+                  value == null ? 'Pilih kategori' : null,
+              builder: (field) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Kategori',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  CategoryGrid(
+                    categories: _categories,
+                    selected: field.value,
+                    onSelected: (id) {
+                      _categoryId = id;
+                      field.didChange(id);
+                    },
+                  ),
+                  if (field.hasError)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        field.errorText!,
+                        style: TextStyle(color: AppColors.danger),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            gap,
+            CustomInput(
+              label: 'Tanggal',
+              controller: _dateText,
+              readOnly: true,
+              onTap: _pickDate,
+            ),
+            gap,
+            CustomInput(
+              label: 'Catatan (opsional)',
+              controller: _note,
+              maxLines: 2,
+            ),
+          ],
         ),
       ),
     );

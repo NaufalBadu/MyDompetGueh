@@ -87,16 +87,19 @@ class _AuthFormState extends State<AuthForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const HeroCard(
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('☁️', style: TextStyle(fontSize: 34)),
-                  SizedBox(width: 14),
-                  Expanded(
-                    child: Text(
-                      'Akun hanya dipakai untuk cadangan online. Pencatatan '
-                      'tetap berjalan tanpa akun dan tanpa internet.',
+                  SizedBox(height: 8),
+                  Text(
+                    'Simpan datamu dengan aman',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
+                  Text('Pencatatan tetap jalan tanpa internet.'),
                 ],
               ),
             ),

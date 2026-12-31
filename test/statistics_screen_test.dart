@@ -56,7 +56,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Tertinggi Rp25.000'), findsOneWidget);
+    expect(find.text('7 hari terakhir'), findsOneWidget);
+    expect(find.text('Total pengeluaran'), findsOneWidget);
     expect(
       find.text('Perbandingan muncul setelah kamu menutup satu periode.'),
       findsOneWidget,

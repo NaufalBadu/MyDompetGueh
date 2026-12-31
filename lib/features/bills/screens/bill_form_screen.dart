@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_input.dart';
 import '../models/bill.dart';
@@ -109,26 +109,15 @@ class _BillFormScreenState extends State<BillFormScreen> {
   }
 
   Future<void> _delete(Bill bill) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text('Hapus tagihan?'),
-        content: Text('Tagihan "${bill.name}" akan dihapus.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-            child: const Text('Hapus'),
-          ),
-        ],
-      ),
+    final confirmed = await showConfirm(
+      context,
+      emoji: '🗑️',
+      title: 'Hapus tagihan?',
+      message: 'Tagihan "${bill.name}" akan dihapus.',
+      action: 'Hapus',
+      danger: true,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     await _run(
       () => _provider.delete(bill.id!),

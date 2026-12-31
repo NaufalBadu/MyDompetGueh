@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../core/widgets/emoji_tile.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/utils/category_emoji.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_card.dart';
+import '../../../core/widgets/pill_button.dart';
 import '../models/savings_goal.dart';
 
 /// Satu target beserta progresnya.
@@ -31,14 +33,17 @@ class GoalCard extends StatelessWidget {
     final daily = goal.dailyNeeded(DateTime.now());
 
     return CustomCard(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               EmojiTile(
-                goal.isReached ? '🎉' : '🎯',
-                color: goal.isReached ? AppColors.softMint : null,
+                goal.isReached ? '🎉' : goalEmoji(goal.name),
+                color: goal.isReached
+                    ? AppColors.softMint
+                    : AppColors.softPeach,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -47,21 +52,21 @@ class GoalCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
-              IconButton(
-                tooltip: 'Ubah target',
-                onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined),
-              ),
-              IconButton(
-                tooltip: 'Hapus target',
-                onPressed: onDelete,
-                icon: const Icon(Icons.delete_outline),
+              PopupMenuButton<VoidCallback>(
+                tooltip: 'Ubah atau hapus target',
+                onSelected: (action) => action(),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: onEdit, child: const Text('Ubah')),
+                  PopupMenuItem(value: onDelete, child: const Text('Hapus')),
+                ],
               ),
             ],
           ),
+          const SizedBox(height: 8),
           Text(
             '${CurrencyFormatter.format(goal.savedAmount)} dari '
             '${CurrencyFormatter.format(goal.targetAmount)}',
+            style: muted,
           ),
           const SizedBox(height: 8),
           // Batang bergerak halus setiap kali menabung atau mengambil.
@@ -72,6 +77,7 @@ class GoalCard extends StatelessWidget {
             builder: (_, value, _) => LinearProgressIndicator(
               value: value,
               minHeight: 10,
+              color: goal.percent >= 50 ? AppColors.success : null,
               borderRadius: BorderRadius.circular(8),
             ),
           ),
@@ -79,19 +85,17 @@ class GoalCard extends StatelessWidget {
           Text(
             goal.isReached
                 ? 'Tercapai!'
-                : '${goal.percent}%, kurang '
-                    '${CurrencyFormatter.format(goal.remaining)}',
+                : daily != null
+                    ? '${goal.percent}%, sisihkan '
+                        '${CurrencyFormatter.format(daily)} per hari'
+                    : '${goal.percent}%, kurang '
+                        '${CurrencyFormatter.format(goal.remaining)}',
             style: goal.isReached
                 ? TextStyle(color: AppColors.success)
                 : muted,
           ),
           if (date != null)
             Text('Target ${DateFormatter.panjang(date)}', style: muted),
-          if (daily != null)
-            Text(
-              'Sisihkan ${CurrencyFormatter.format(daily)} per hari',
-              style: muted,
-            ),
           if (date != null && daily == null && !goal.isReached)
             Text(
               'Tanggal target sudah lewat.',
@@ -102,16 +106,12 @@ class GoalCard extends StatelessWidget {
             alignment: MainAxisAlignment.end,
             spacing: 8,
             children: [
-              TextButton(
+              PillButton(
+                label: 'Ambil',
+                filled: false,
                 onPressed: goal.savedAmount > 0 ? onTake : null,
-                child: const Text('Ambil'),
               ),
-              FilledButton.tonal(
-                // Tema membuat tombol selebar layar, di sini tidak perlu.
-                style: FilledButton.styleFrom(minimumSize: const Size(96, 44)),
-                onPressed: onSave,
-                child: const Text('Nabung'),
-              ),
+              PillButton(label: 'Nabung', onPressed: onSave),
             ],
           ),
         ],

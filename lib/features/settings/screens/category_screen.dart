@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/utils/category_emoji.dart';
 import '../../../core/widgets/emoji_tile.dart';
+import '../../../core/widgets/pill_choice.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -72,13 +73,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
   }
 
   String _subtitle(TransactionProvider provider, CategoryModel category) {
-    final usage = category.isDefault
+    final limit = category.budgetLimit;
+    if (limit != null) return 'Batas ${CurrencyFormatter.format(limit)}';
+    return category.isDefault
         ? 'Bawaan'
         : 'Dipakai ${provider.categoryUsage(category.id!)} transaksi';
-    final limit = category.budgetLimit;
-    return limit == null
-        ? usage
-        : '$usage\nBatas ${CurrencyFormatter.format(limit)}';
   }
 
   Future<void> _delete(CategoryModel category) async {
@@ -133,71 +132,92 @@ class _CategoryScreenState extends State<CategoryScreen> {
         provider.allCategories.where((c) => c.type == _type).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kelola kategori')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openForm,
-        icon: const Icon(Icons.add),
-        label: const Text('Tambah'),
+      appBar: AppBar(title: const Text('Kategori')),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilledButton(
+            onPressed: _openForm,
+            child: const Text('+ Tambah kategori'),
+          ),
+        ),
       ),
       body: ListView(
-        // Ruang bawah supaya baris terakhir tidak tertutup tombol.
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         children: [
-          SegmentedButton<TransactionType>(
-            segments: const [
-              ButtonSegment(
-                value: TransactionType.expense,
-                label: Text('Pengeluaran'),
-              ),
-              ButtonSegment(
-                value: TransactionType.income,
-                label: Text('Pemasukan'),
-              ),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final (label, type) in const [
+                ('Pengeluaran', TransactionType.expense),
+                ('Pemasukan', TransactionType.income),
+              ])
+                PillChoice(
+                  label: label,
+                  selected: _type == type,
+                  onTap: () => setState(() => _type = type),
+                ),
             ],
-            selected: {_type},
-            onSelectionChanged: (value) =>
-                setState(() => _type = value.first),
           ),
           const SizedBox(height: 8),
-          for (final category in categories)
-            Card(
-              margin: const EdgeInsets.symmetric(vertical: 4),
-              clipBehavior: Clip.antiAlias,
-              child: ListTile(
-                leading: EmojiTile(
-                  categoryEmoji(category.name),
-                  color: hexColor(category.color).withValues(alpha: 0.18),
-                ),
-                title: Text(category.name),
-                subtitle: Text(_subtitle(provider, category)),
-                onTap: category.isDefault ? null : () => _openForm(category),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (category.type == TransactionType.expense)
-                      IconButton(
-                        tooltip: 'Atur batas',
-                        onPressed: () => _setLimit(category),
-                        icon: Icon(
-                          Icons.speed,
-                          color: category.budgetLimit == null
-                              ? null
-                              : AppColors.primary,
-                        ),
-                      ),
-                    if (category.isDefault)
-                      const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: Icon(Icons.lock_outline),
-                      )
-                    else
-                      IconButton(
-                        tooltip: 'Hapus kategori',
-                        onPressed: () => _delete(category),
-                        icon: const Icon(Icons.delete_outline),
-                      ),
-                  ],
-                ),
+          for (final category in categories) _tile(provider, category),
+        ],
+      ),
+    );
+  }
+
+  Widget _tile(TransactionProvider provider, CategoryModel category) {
+    // Batang hanya untuk kategori yang punya batas.
+    final usage = provider.limits
+        .where((l) => l.category.id == category.id)
+        .firstOrNull;
+
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          ListTile(
+            leading: EmojiTile(
+              categoryEmoji(category.name),
+              color: hexColor(category.color).withValues(alpha: 0.18),
+            ),
+            title: Text(
+              category.name,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text(_subtitle(provider, category)),
+            onTap: category.isDefault ? null : () => _openForm(category),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (category.type == TransactionType.expense)
+                  IconButton(
+                    tooltip: 'Atur batas',
+                    onPressed: () => _setLimit(category),
+                    icon: const Text('⏱️'),
+                  ),
+                if (!category.isDefault)
+                  IconButton(
+                    tooltip: 'Hapus kategori',
+                    onPressed: () => _delete(category),
+                    icon: const Text('🗑️'),
+                  ),
+              ],
+            ),
+          ),
+          if (usage != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: LinearProgressIndicator(
+                value: (usage.spent / usage.limit).clamp(0, 1).toDouble(),
+                color: usage.isOver
+                    ? AppColors.danger
+                    : usage.needsWarning
+                        ? AppColors.warning
+                        : null,
+                minHeight: 8,
+                borderRadius: BorderRadius.circular(8),
               ),
             ),
         ],

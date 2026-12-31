@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/widgets/custom_card.dart';
+import '../../../core/widgets/pill_button.dart';
 import '../../notifications/services/notification_plan.dart';
 import '../../notifications/services/notification_prefs.dart';
 import '../../notifications/services/notification_service.dart';
@@ -66,20 +67,20 @@ class _NotificationCardState extends State<NotificationCard> {
   @override
   Widget build(BuildContext context) {
     return CustomCard(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
         children: [
-          SwitchListTile(
-            value: _bills,
-            onChanged: (value) => _toggle(NotificationPrefs.billKey, value),
-            title: const Text('Pengingat tagihan'),
-            subtitle: const Text('H-1 dan hari jatuh tempo, pukul $billHour.00'),
+          _row(
+            'Pengingat tagihan',
+            'H-1 dan hari jatuh tempo, pukul $billHour.00',
+            NotificationPrefs.billKey,
+            _bills,
           ),
-          SwitchListTile(
-            value: _daily,
-            onChanged: (value) => _toggle(NotificationPrefs.dailyKey, value),
-            title: const Text('Pengingat catat'),
-            subtitle: const Text('Setiap hari pukul $dailyHour.00'),
+          _row(
+            'Pengingat catat',
+            'Setiap hari pukul $dailyHour.00',
+            NotificationPrefs.dailyKey,
+            _daily,
           ),
           ListTile(
             leading: const Icon(Icons.notifications_active_outlined),
@@ -90,4 +91,16 @@ class _NotificationCardState extends State<NotificationCard> {
       ),
     );
   }
+
+  Widget _row(String title, String subtitle, String key, bool value) =>
+      ListTile(
+        onTap: () => _toggle(key, !value),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
+        trailing: PillButton(
+          label: value ? 'Aktif' : 'Mati',
+          filled: value,
+          onPressed: () => _toggle(key, !value),
+        ),
+      );
 }

@@ -17,19 +17,30 @@ class ComparisonView extends StatelessWidget {
     final (message, color) = switch (change) {
       null => (
           'Periode lalu tidak punya pengeluaran untuk dibandingkan.',
-          AppColors.textSecondary,
+          AppColors.soft,
         ),
-      0 => ('Rata-rata harian hampir sama.', AppColors.textPrimary),
-      > 0 => ('Rata-rata harian naik $change%.', AppColors.danger),
-      _ => ('Rata-rata harian turun ${-change}%.', AppColors.primary),
+      0 => ('Pengeluaran harianmu hampir sama.', AppColors.soft),
+      > 0 => ('Lebih boros $change% dari periode lalu 👀', AppColors.softPink),
+      _ => (
+          'Lebih hemat ${-change}% dari periode lalu 🎉',
+          AppColors.softMint,
+        ),
     };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          message,
-          style: TextStyle(color: color, fontWeight: FontWeight.w600),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            message,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
         ),
         const SizedBox(height: 12),
         _period(

@@ -79,13 +79,14 @@ class _FilterSheetState extends State<FilterSheet> {
           children: [
             Text('Filter', style: Theme.of(context).textTheme.titleLarge),
             gap,
+            _label('Jenis'),
             Wrap(
               spacing: 8,
               children: [
                 for (final (label, type) in const [
                   ('Semua', null),
-                  ('Keluar', TransactionType.expense),
                   ('Masuk', TransactionType.income),
+                  ('Keluar', TransactionType.expense),
                 ])
                   PillChoice(
                     label: label,
@@ -102,11 +103,11 @@ class _FilterSheetState extends State<FilterSheet> {
               ],
             ),
             gap,
+            _label('Kategori'),
             DropdownButtonFormField<int?>(
               key: ValueKey(_type),
               initialValue: _categoryId,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Kategori'),
               items: [
                 const DropdownMenuItem(child: Text('Semua kategori')),
                 for (final category in categories)
@@ -123,10 +124,27 @@ class _FilterSheetState extends State<FilterSheet> {
               onChanged: (value) => _categoryId = value,
             ),
             gap,
+            _label('Rentang tanggal'),
+            OutlinedButton.icon(
+              onPressed: _pickRange,
+              icon: const Icon(Icons.calendar_month),
+              label: Text(
+                range == null
+                    ? 'Pilih tanggal'
+                    : '${DateFormatter.pendek(range.start)} - '
+                        '${DateFormatter.pendek(range.end)}',
+              ),
+            ),
+            if (range != null)
+              TextButton(
+                onPressed: () => setState(() => _range = null),
+                child: const Text('Hapus rentang tanggal'),
+              ),
+            gap,
+            _label('Periode'),
             DropdownButtonFormField<int?>(
               initialValue: _periodId,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Periode'),
               items: [
                 const DropdownMenuItem(child: Text('Periode berjalan')),
                 const DropdownMenuItem(
@@ -146,21 +164,6 @@ class _FilterSheetState extends State<FilterSheet> {
               onChanged: (value) => _periodId = value,
             ),
             gap,
-            OutlinedButton.icon(
-              onPressed: _pickRange,
-              icon: const Icon(Icons.date_range),
-              label: Text(
-                range == null
-                    ? 'Semua tanggal'
-                    : '${DateFormatter.pendek(range.start)} - '
-                        '${DateFormatter.pendek(range.end)}',
-              ),
-            ),
-            if (range != null)
-              TextButton(
-                onPressed: () => setState(() => _range = null),
-                child: const Text('Hapus rentang tanggal'),
-              ),
             const SizedBox(height: 24),
             CustomButton(label: 'Terapkan', onPressed: _apply),
             TextButton(
@@ -173,4 +176,12 @@ class _FilterSheetState extends State<FilterSheet> {
       ),
     );
   }
+
+  Widget _label(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(
+          text,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      );
 }

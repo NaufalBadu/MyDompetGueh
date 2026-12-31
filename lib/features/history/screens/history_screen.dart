@@ -85,36 +85,39 @@ class _HistoryScreenState extends State<HistoryScreen> {
       appBar: AppBar(
         title: const Text('Riwayat'),
         actions: [
-          if (!isEmpty)
-            IconButton(
+          if (!isEmpty) ...[
+            _action(
               tooltip: 'Kalender keuangan',
+              color: AppColors.softMint,
+              icon: const Text('📅'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const CalendarScreen(),
                 ),
               ),
-              icon: const Icon(Icons.calendar_month),
             ),
-          if (!isEmpty)
-            IconButton(
+            _action(
               tooltip: 'Riwayat periode',
+              color: AppColors.softPeach,
+              icon: const Text('🗂️'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const PeriodHistoryScreen(),
                 ),
               ),
-              icon: const Icon(Icons.history),
             ),
-          if (!isEmpty)
-            IconButton(
+            _action(
               tooltip: 'Filter',
-              onPressed: () => _openFilter(provider),
+              color: AppColors.soft,
               icon: Badge(
                 isLabelVisible: _filter.count > 0,
                 label: Text('${_filter.count}'),
-                child: const Icon(Icons.filter_list),
+                child: const Text('⚙️'),
               ),
+              onPressed: () => _openFilter(provider),
             ),
+            const SizedBox(width: 12),
+          ],
         ],
       ),
       body: isEmpty
@@ -133,7 +136,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       hintText: 'Cari kategori, catatan, atau nominal',
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon: const Icon(Icons.search, size: 20),
                       suffixIcon: _search.text.isEmpty
                           ? null
                           : IconButton(
@@ -149,8 +152,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   children: [
                     for (final (label, type) in const [
                       ('Semua', null),
-                      ('Pemasukan', TransactionType.income),
-                      ('Pengeluaran', TransactionType.expense),
+                      ('Masuk', TransactionType.income),
+                      ('Keluar', TransactionType.expense),
                     ])
                       PillChoice(
                         label: label,
@@ -193,33 +196,47 @@ class _HistoryScreenState extends State<HistoryScreen> {
       );
     }
 
-    // Daftar sudah urut terbaru, jadi judul tanggal cukup disisipkan.
+    // Daftar sudah urut terbaru. Tiap tanggal menjadi satu kartu.
+    final days = <List<TransactionModel>>[];
+    for (final t in found) {
+      if (days.isEmpty || !DateUtils.isSameDay(days.last.first.date, t.date)) {
+        days.add([]);
+      }
+      days.last.add(t);
+    }
+
     return ListView.builder(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      itemCount: found.length,
-      itemBuilder: (context, index) {
-        final transaction = found[index];
-        final isNewDate = index == 0 ||
-            !DateUtils.isSameDay(found[index - 1].date, transaction.date);
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (isNewDate) _header(transaction),
-            TransactionTile(
-              transaction: transaction,
-              categoryName: provider.categoryName(transaction.categoryId),
-              subtitle: transaction.note,
-              showDate: false,
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              // Periode lama hanya bisa dilihat, datanya tidak diubah.
-              onTap: transaction.periodId == provider.period?.id
-                  ? () => _openDetail(transaction.id)
-                  : null,
+      padding: const EdgeInsets.only(bottom: 16),
+      itemCount: days.length,
+      itemBuilder: (context, index) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _header(days[index].first),
+          Card(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final transaction in days[index])
+                  TransactionTile(
+                    card: false,
+                    padding: 12,
+                    transaction: transaction,
+                    categoryName:
+                        provider.categoryName(transaction.categoryId),
+                    subtitle: transaction.note,
+                    showDate: false,
+                    // Periode lama hanya bisa dilihat, datanya tidak diubah.
+                    onTap: transaction.periodId == provider.period?.id
+                        ? () => _openDetail(transaction.id)
+                        : null,
+                  ),
+              ],
             ),
-          ],
-        );
-      },
+          ),
+        ],
+      ),
     );
   }
 
@@ -228,6 +245,27 @@ class _HistoryScreenState extends State<HistoryScreen> {
         child: Text(
           _dateLabel(transaction.date),
           style: TextStyle(color: AppColors.textSecondary),
+        ),
+      );
+
+  Widget _action({
+    required String tooltip,
+    required Color color,
+    required Widget icon,
+    required VoidCallback onPressed,
+  }) =>
+      Padding(
+        padding: const EdgeInsets.only(left: 4),
+        child: IconButton(
+          tooltip: tooltip,
+          style: IconButton.styleFrom(
+            backgroundColor: color,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+          onPressed: onPressed,
+          icon: icon,
         ),
       );
 }

@@ -18,79 +18,50 @@ class DailyChart extends StatelessWidget {
     final highest =
         days.fold(0, (max, d) => d.amount > max ? d.amount : max);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Tertinggi ${CurrencyFormatter.format(highest)}',
-          style: TextStyle(color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 180,
-          child: BarChart(
-            BarChartData(
-              alignment: BarChartAlignment.spaceAround,
-              maxY: highest * 1.1,
-              gridData: const FlGridData(show: false),
-              borderData: FlBorderData(show: false),
-              titlesData: FlTitlesData(
-                leftTitles: const AxisTitles(),
-                rightTitles: const AxisTitles(),
-                topTitles: const AxisTitles(),
-                bottomTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: true,
-                    reservedSize: MediaQuery.textScalerOf(context).scale(28),
-                    getTitlesWidget: (value, meta) {
-                      final date = days[value.toInt()].date;
-                      return SideTitleWidget(
-                        meta: meta,
-                        child: Text(
-                          '${date.day}/${date.month}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-              barTouchData: BarTouchData(
-                touchTooltipData: BarTouchTooltipData(
-                  fitInsideHorizontally: true,
-                  fitInsideVertically: true,
-                  getTooltipColor: (_) => AppColors.background,
-                  getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                    final day = days[group.x];
-                    return BarTooltipItem(
-                      '${DateFormatter.pendek(day.date)}\n'
-                      '${CurrencyFormatter.format(day.amount)}',
-                      TextStyle(color: AppColors.textPrimary),
-                    );
-                  },
-                ),
-              ),
-              barGroups: [
-                for (var i = 0; i < days.length; i++)
-                  BarChartGroupData(
-                    x: i,
-                    barRods: [
-                      BarChartRodData(
-                        toY: days[i].amount.toDouble(),
-                        color: AppColors.primary,
-                        width: 18,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                    ],
-                  ),
-              ],
+    return SizedBox(
+      height: 140,
+      child: BarChart(
+        BarChartData(
+          alignment: BarChartAlignment.spaceAround,
+          maxY: highest * 1.1,
+          gridData: const FlGridData(show: false),
+          borderData: FlBorderData(show: false),
+          // Tanggal dan nominalnya muncul saat batang disentuh.
+          titlesData: const FlTitlesData(show: false),
+          barTouchData: BarTouchData(
+            touchTooltipData: BarTouchTooltipData(
+              fitInsideHorizontally: true,
+              fitInsideVertically: true,
+              getTooltipColor: (_) => AppColors.background,
+              getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                final day = days[group.x];
+                return BarTooltipItem(
+                  '${DateFormatter.pendek(day.date)}\n'
+                  '${CurrencyFormatter.format(day.amount)}',
+                  TextStyle(color: AppColors.textPrimary),
+                );
+              },
             ),
           ),
+          barGroups: [
+            for (var i = 0; i < days.length; i++)
+              BarChartGroupData(
+                x: i,
+                barRods: [
+                  BarChartRodData(
+                    toY: days[i].amount.toDouble(),
+                    // Hari ini paling pekat.
+                    color: i == days.length - 1
+                        ? AppColors.primary
+                        : AppColors.primary.withValues(alpha: 0.3),
+                    width: 28,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ],
+              ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

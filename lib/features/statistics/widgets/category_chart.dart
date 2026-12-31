@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/utils/category_emoji.dart';
-import '../../../core/widgets/emoji_tile.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/hex_color.dart';
@@ -46,49 +45,40 @@ class CategoryChart extends StatelessWidget {
 
   Widget _row(String name, Color color, int amount, int total) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          EmojiTile(
-            categoryEmoji(name),
-            color: color.withValues(alpha: 0.18),
-            size: 40,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  spacing: 8,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            children: [
+              Text('${categoryEmoji(name)} ${categoryShortName(name)}'),
+              Text.rich(
+                TextSpan(
                   children: [
-                    Text(name),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: '${percentLabel(amount, total)}  ',
-                            style: TextStyle(color: AppColors.textSecondary),
-                          ),
-                          TextSpan(
-                            text: CurrencyFormatter.format(amount),
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                        ],
+                    TextSpan(
+                      text: '${CurrencyFormatter.format(amount)}  ',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
                       ),
+                    ),
+                    TextSpan(
+                      text: percentLabel(amount, total),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                LinearProgressIndicator(
-                  value: total == 0 ? 0 : amount / total,
-                  color: color,
-                  minHeight: 8,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ],
-            ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          LinearProgressIndicator(
+            value: total == 0 ? 0 : amount / total,
+            color: color,
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(8),
           ),
         ],
       ),

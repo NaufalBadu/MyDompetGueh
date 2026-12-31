@@ -50,7 +50,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final muted = TextStyle(color: AppColors.textSecondary);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kalender keuangan')),
+      appBar: AppBar(title: const Text('Kalender')),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
@@ -159,62 +159,45 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  /// Titik hijau untuk pemasukan, merah untuk pengeluaran.
+  /// Latar hijau muda kalau ada pemasukan, merah muda kalau hanya pengeluaran.
   Widget _day(DateTime date, List<TransactionModel> transactions) {
     final isSelected = date == _selected;
-
-    Widget dot(TransactionType type, Color color) =>
-        transactions.any((t) => t.type == type)
-            ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: Icon(
-                  Icons.circle,
-                  size: 6,
-                  // Warna titik tidak terbaca di atas ungu.
-                  color: isSelected ? AppColors.background : color,
-                ),
-              )
-            : const SizedBox.shrink();
+    final hasIncome =
+        transactions.any((t) => t.type == TransactionType.income);
+    final tint = isSelected
+        ? AppColors.primary
+        : hasIncome
+            ? AppColors.softMint
+            : transactions.isEmpty
+                ? null
+                : AppColors.softPink;
 
     return InkWell(
       key: ValueKey(date),
       borderRadius: BorderRadius.circular(12),
       onTap: () => setState(() => _selected = date),
       child: Container(
-        height: MediaQuery.textScalerOf(context).scale(20) + 28,
+        height: MediaQuery.textScalerOf(context).scale(20) + 24,
+        margin: const EdgeInsets.all(2),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : null,
+          color: tint,
           borderRadius: BorderRadius.circular(12),
           border: date == _today
               ? Border.all(color: AppColors.primary)
               : null,
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                '${date.day}',
-                style: isSelected
-                    ? TextStyle(
-                        color: AppColors.background,
-                        fontWeight: FontWeight.w700,
-                      )
-                    : null,
-              ),
-            ),
-            SizedBox(
-              height: 8,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  dot(TransactionType.income, AppColors.success),
-                  dot(TransactionType.expense, AppColors.danger),
-                ],
-              ),
-            ),
-          ],
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            '${date.day}',
+            style: isSelected
+                ? TextStyle(
+                    color: AppColors.background,
+                    fontWeight: FontWeight.w700,
+                  )
+                : null,
+          ),
         ),
       ),
     );

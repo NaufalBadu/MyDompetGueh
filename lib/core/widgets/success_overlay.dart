@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
 
-/// Centang yang muncul sebentar di tengah layar, lalu hilang sendiri.
+/// Layar "Tersimpan!" yang muncul sebentar, lalu hilang sendiri.
 void showSuccess(OverlayState overlay, String message) {
   late final OverlayEntry entry;
   entry = OverlayEntry(
@@ -49,31 +49,42 @@ class _SuccessState extends State<_Success>
     return IgnorePointer(
       child: FadeTransition(
         opacity: ReverseAnimation(fade),
-        child: Center(
-          child: ScaleTransition(
-            scale: pop,
-            child: Material(
-              elevation: 8,
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(28),
-              child: Padding(
-                padding: const EdgeInsets.all(28),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.check_circle,
-                      size: 72,
-                      color: AppColors.success,
+        child: Material(
+          color: AppColors.background,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ScaleTransition(
+                    scale: pop,
+                    child: Container(
+                      width: 120,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        color: AppColors.softMint,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.check_rounded,
+                        size: 68,
+                        color: AppColors.success,
+                      ),
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      widget.message,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Tersimpan!',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
+                ],
               ),
             ),
           ),

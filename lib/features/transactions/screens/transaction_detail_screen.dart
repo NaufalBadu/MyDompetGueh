@@ -7,7 +7,10 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/custom_button.dart';
+import '../../../core/widgets/custom_card.dart';
+import '../../../core/widgets/form_body.dart';
 import '../../bills/providers/bill_provider.dart';
 import '../models/transaction_model.dart';
 import '../providers/transaction_provider.dart';
@@ -36,30 +39,17 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
   }
 
   Future<void> _delete(TransactionModel transaction) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text('Hapus transaksi?'),
-        content: Text(
-          transaction.billId == null
-              ? 'Saldo akan dihitung ulang. Data tidak bisa dikembalikan.'
-              : 'Tagihannya akan kembali berstatus belum dibayar.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-            child: const Text('Hapus'),
-          ),
-        ],
-      ),
+    final confirmed = await showConfirm(
+      context,
+      emoji: '🗑️',
+      title: 'Hapus transaksi?',
+      message: transaction.billId == null
+          ? 'Saldo akan dihitung ulang. Data tidak bisa dikembalikan.'
+          : 'Tagihannya akan kembali berstatus belum dibayar.',
+      action: 'Hapus',
+      danger: true,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     setState(() => _isDeleting = true);
     try {
@@ -89,75 +79,92 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
     final transaction = provider.find(widget.id);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Transaksi')),
+      appBar: AppBar(title: const Text('Detail')),
       // Null sesaat setelah dihapus, sebelum halaman ditutup.
       body: transaction == null
           ? const SizedBox()
-          : SafeArea(
-              child: ListView(
-                padding: const EdgeInsets.all(24),
-                children: [
-                  HeroCard(
-                    child: Column(
-                      children: [
-                        Text(
-                          categoryEmoji(
-                            provider.categoryName(transaction.categoryId),
-                          ),
-                          style: const TextStyle(fontSize: 40),
-                        ),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            CurrencyFormatter.format(transaction.amount),
-                            style: const TextStyle(
-                              fontSize: 34,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _row(
-                    'Jenis',
-                    transaction.type == TransactionType.income
-                        ? 'Pemasukan'
-                        : 'Pengeluaran',
-                  ),
-                  _row(
-                    'Kategori',
-                    provider.categoryName(transaction.categoryId),
-                  ),
-                  _row('Tanggal', DateFormatter.panjang(transaction.date)),
-                  _row('Catatan', transaction.note ?? '-'),
-                  const SizedBox(height: 24),
-                  CustomButton(
-                    label: 'Edit',
-                    icon: Icons.edit_outlined,
-                    onPressed: () => _edit(transaction),
-                  ),
-                  const SizedBox(height: 12),
-                  CustomButton(
-                    label: 'Hapus',
-                    icon: Icons.delete_outline,
-                    isDanger: true,
-                    isLoading: _isDeleting,
-                    onPressed: () => _delete(transaction),
-                  ),
-                ],
-              ),
-            ),
+          : _body(provider, transaction),
     );
   }
 
-  Widget _row(String label, String value) => ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(
-          label,
-          style: TextStyle(color: AppColors.textSecondary),
+  Widget _body(TransactionProvider provider, TransactionModel transaction) {
+    final category = provider.categoryName(transaction.categoryId);
+    final isIncome = transaction.type == TransactionType.income;
+
+    return FormBody(
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CustomButton(
+            label: 'Edit',
+            icon: Icons.edit_outlined,
+            onPressed: () => _edit(transaction),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              foregroundColor: AppColors.danger,
+              side: BorderSide(color: AppColors.danger),
+            ),
+            onPressed: _isDeleting ? null : () => _delete(transaction),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+      children: [
+        HeroCard(
+          child: Column(
+            children: [
+              Text(
+                categoryEmoji(category),
+                style: const TextStyle(fontSize: 40),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${isIncome ? '+' : '-'}'
+                  '${CurrencyFormatter.format(transaction.amount)}',
+                  style: const TextStyle(
+                    fontSize: 34,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(category),
+            ],
+          ),
         ),
-        subtitle: Text(value, style: Theme.of(context).textTheme.bodyLarge),
+        const SizedBox(height: 16),
+        CustomCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Column(
+            children: [
+              _row('Jenis', isIncome ? 'Pemasukan' : 'Pengeluaran'),
+              _row('Tanggal', DateFormatter.panjang(transaction.date)),
+              _row('Catatan', transaction.note ?? '-'),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _row(String label, String value) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: TextStyle(color: AppColors.textSecondary)),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
       );
 }

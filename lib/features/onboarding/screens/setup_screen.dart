@@ -6,6 +6,7 @@ import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_input.dart';
+import '../../../core/widgets/form_body.dart';
 import '../services/setup_service.dart';
 import '../services/setup_validator.dart';
 
@@ -129,84 +130,74 @@ class _SetupScreenState extends State<SetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     const gap = SizedBox(height: 16);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pengaturan Awal')),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          // Bukan ListView, supaya semua kolom selalu ikut divalidasi.
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const HeroCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Kenalan dulu, yuk! 👋',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      SizedBox(height: 6),
-                      Text('Isi sekali saja untuk memulai periode pertamamu.'),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                CustomInput(
-                  label: 'Nama panggilan',
-                  controller: _name,
-                  validator: SetupValidator.name,
-                ),
-                gap,
-                CustomInput(
-                  label: 'Saldo saat ini',
-                  controller: _balance,
-                  prefixText: 'Rp ',
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [RupiahInputFormatter()],
-                  validator: SetupValidator.balance,
-                ),
-                gap,
-                CustomInput(
-                  label: 'Tanggal mulai periode',
-                  controller: _startText,
-                  readOnly: true,
-                  onTap: _pickStart,
-                ),
-                gap,
-                CustomInput(
-                  label: 'Tanggal kiriman berikutnya',
-                  controller: _endText,
-                  readOnly: true,
-                  onTap: _pickEnd,
-                  validator: (_) => SetupValidator.endDate(_start, _end),
-                ),
-                gap,
-                CustomInput(
-                  label: 'Perkiraan kiriman berikutnya (opsional)',
-                  controller: _income,
-                  prefixText: 'Rp ',
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [RupiahInputFormatter()],
-                  validator: SetupValidator.expectedIncome,
-                ),
-                const SizedBox(height: 24),
-                CustomButton(
-                  label: 'Simpan dan mulai',
-                  isLoading: _isSaving,
-                  onPressed: _submit,
-                ),
-              ],
-            ),
+      body: Form(
+        key: _formKey,
+        child: FormBody(
+          footer: CustomButton(
+            label: 'Mulai',
+            isLoading: _isSaving,
+            onPressed: _submit,
           ),
+          children: [
+            const HeroCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Kenalan dulu, yuk! 👋',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: 6),
+                  Text('Isi sekali, lalu jatah harianmu dihitung.'),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            CustomInput(
+              label: 'Nama',
+              controller: _name,
+              validator: SetupValidator.name,
+            ),
+            gap,
+            CustomInput(
+              label: 'Saldo awal',
+              controller: _balance,
+              prefixText: 'Rp ',
+              keyboardType: TextInputType.number,
+              inputFormatters: [RupiahInputFormatter()],
+              validator: SetupValidator.balance,
+            ),
+            gap,
+            CustomInput(
+              label: 'Tanggal mulai',
+              controller: _startText,
+              readOnly: true,
+              onTap: _pickStart,
+            ),
+            gap,
+            CustomInput(
+              label: 'Tanggal kiriman berikutnya',
+              controller: _endText,
+              readOnly: true,
+              onTap: _pickEnd,
+              validator: (_) => SetupValidator.endDate(_start, _end),
+            ),
+            gap,
+            CustomInput(
+              label: 'Perkiraan kiriman (opsional)',
+              controller: _income,
+              prefixText: 'Rp ',
+              keyboardType: TextInputType.number,
+              inputFormatters: [RupiahInputFormatter()],
+              validator: SetupValidator.expectedIncome,
+            ),
+          ],
         ),
       ),
     );

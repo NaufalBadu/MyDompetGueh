@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/widgets/hero_card.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../core/database/database_helper.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
 import '../models/savings_goal.dart';
@@ -97,28 +97,15 @@ class _SavingsScreenState extends State<SavingsScreen> {
   }
 
   Future<void> _delete(SavingsGoal goal) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        scrollable: true,
-        title: const Text('Hapus target?'),
-        content: Text('"${goal.name}" beserta progresnya akan dihapus.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(
-              'Hapus',
-              style: TextStyle(color: AppColors.danger),
-            ),
-          ),
-        ],
-      ),
+    final confirmed = await showConfirm(
+      context,
+      emoji: '🗑️',
+      title: 'Hapus target?',
+      message: '"${goal.name}" beserta progresnya akan dihapus.',
+      action: 'Hapus',
+      danger: true,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     await _run(() => _repository.delete(goal.id!));
   }
 
@@ -127,11 +114,15 @@ class _SavingsScreenState extends State<SavingsScreen> {
     final goals = _goals;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Target tabungan')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openForm,
-        icon: const Icon(Icons.add),
-        label: const Text('Target'),
+      appBar: AppBar(title: const Text('Tabungan')),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilledButton(
+            onPressed: _openForm,
+            child: const Text('+ Target baru'),
+          ),
+        ),
       ),
       body: _failed
           ? ErrorState(onRetry: _retry)
@@ -145,7 +136,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
                   message: 'Buat target, lalu catat setiap kali menabung.',
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                  padding: const EdgeInsets.all(16),
                   // Baris pertama adalah total terkumpul.
                   itemCount: goals.length + 1,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),

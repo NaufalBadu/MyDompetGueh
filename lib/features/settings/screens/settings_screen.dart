@@ -6,9 +6,10 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/utils/date_formatter.dart';
-import '../../../core/widgets/custom_card.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/emoji_tile.dart';
 import '../../../core/widgets/hero_card.dart';
+import '../../../core/widgets/pill_button.dart';
 import '../../../navigation/main_navigation.dart';
 import '../../bills/providers/bill_provider.dart';
 import '../../online/screens/online_screen.dart';
@@ -131,29 +132,17 @@ class SettingsScreen extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
-    final first = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        scrollable: true,
-        title: const Text('Hapus seluruh data?'),
-        content: const Text(
-          'Nama, periode, transaksi, tagihan, dan kategori buatanmu akan '
+    final first = await showConfirm(
+      context,
+      emoji: '⚠️',
+      title: 'Hapus seluruh data?',
+      message: 'Nama, periode, transaksi, tagihan, dan kategori buatanmu akan '
           'hilang dan tidak bisa dikembalikan, dan akun online akan keluar. '
           'Cadangkan dulu kalau masih diperlukan.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: const Text('Lanjut'),
-          ),
-        ],
-      ),
+      action: 'Lanjut',
+      danger: true,
     );
-    if (first != true || !context.mounted) return;
+    if (!first || !context.mounted) return;
 
     final second = await showDialog<bool>(
       context: context,
@@ -217,100 +206,97 @@ class SettingsScreen extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const Text('Profil, ketuk untuk mengubah nama'),
+                        const Text('Ketuk untuk ubah nama'),
                       ],
                     ),
                   ),
-                  const Icon(Icons.edit_outlined, color: Colors.white),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 12),
-          CustomCard(
-            padding: EdgeInsets.zero,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const CategoryScreen()),
-            ),
-            child: ListTile(
-              leading: const EmojiTile('🗂️'),
-              title: const Text('Kelola kategori'),
+          _group([
+            _item(
+              '🗂️',
+              'Kelola kategori',
+              onTap: () => _open(context, const CategoryScreen()),
               trailing: const Icon(Icons.chevron_right),
             ),
-          ),
-          const SizedBox(height: 12),
-          CustomCard(
-            padding: EdgeInsets.zero,
-            onTap: () => _backup(context),
-            child: ListTile(
-              leading: const EmojiTile('💾'),
-              title: const Text('Cadangkan data'),
-              subtitle: const Text('Simpan semua data ke file JSON'),
-            ),
-          ),
-          const SizedBox(height: 12),
-          CustomCard(
-            padding: EdgeInsets.zero,
-            onTap: () => _exportCsv(context),
-            child: ListTile(
-              leading: const EmojiTile('📊'),
-              title: const Text('Ekspor CSV'),
-              subtitle: const Text('Semua transaksi, untuk dibuka di spreadsheet'),
-            ),
-          ),
-          const SizedBox(height: 12),
-          CustomCard(
-            padding: EdgeInsets.zero,
-            onTap: () => _restore(context),
-            child: ListTile(
-              leading: const EmojiTile('♻️'),
-              title: const Text('Pulihkan data'),
-              subtitle: const Text('Ganti data dengan isi file cadangan'),
-            ),
-          ),
-          const SizedBox(height: 12),
-          CustomCard(
-            padding: EdgeInsets.zero,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const OnlineScreen()),
-            ),
-            child: ListTile(
-              leading: const EmojiTile('☁️'),
-              title: const Text('Cadangan online'),
-              subtitle: const Text('Simpan dan pulihkan lewat server'),
-              trailing: const Icon(Icons.chevron_right),
-            ),
-          ),
-          const SizedBox(height: 12),
-          CustomCard(
-            padding: EdgeInsets.zero,
-            child: ValueListenableBuilder<bool>(
+            ValueListenableBuilder<bool>(
               valueListenable: ThemeController.isDark,
-              builder: (context, isDark, _) => SwitchListTile(
-                secondary: const EmojiTile('🌙'),
-                title: const Text('Mode gelap'),
-                value: isDark,
-                onChanged: ThemeController.setDark,
+              builder: (context, isDark, _) => _item(
+                '🌙',
+                'Mode gelap',
+                onTap: () => ThemeController.setDark(!isDark),
+                trailing: PillButton(
+                  label: isDark ? 'Aktif' : 'Mati',
+                  filled: isDark,
+                  onPressed: () => ThemeController.setDark(!isDark),
+                ),
               ),
             ),
-          ),
+          ]),
+          const SizedBox(height: 12),
+          _group([
+            _item('💾', 'Cadangkan data', onTap: () => _backup(context)),
+            _item('📊', 'Ekspor CSV', onTap: () => _exportCsv(context)),
+            _item('♻️', 'Pulihkan data', onTap: () => _restore(context)),
+            _item(
+              '☁️',
+              'Cadangan online',
+              onTap: () => _open(context, const OnlineScreen()),
+              trailing: const Icon(Icons.chevron_right),
+            ),
+          ]),
           const SizedBox(height: 12),
           const NotificationCard(),
-          const SizedBox(height: 24),
-          CustomCard(
-            padding: EdgeInsets.zero,
-            onTap: () => _wipe(context),
+          const SizedBox(height: 12),
+          Card(
+            margin: EdgeInsets.zero,
+            color: AppColors.softPink,
+            clipBehavior: Clip.antiAlias,
             child: ListTile(
-              leading: EmojiTile('🗑️', color: AppColors.softPink),
+              onTap: () => _wipe(context),
+              leading: const Text('🗑️', style: TextStyle(fontSize: 20)),
               title: Text(
                 'Hapus seluruh data',
-                style: TextStyle(color: AppColors.danger),
+                style: TextStyle(
+                  color: AppColors.danger,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              subtitle: const Text('Mulai lagi dari pengaturan awal'),
             ),
           ),
         ],
       ),
     );
   }
+
+  void _open(BuildContext context, Widget page) {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => page));
+  }
+
+  /// Beberapa baris menu dalam satu kartu.
+  Widget _group(List<Widget> items) => Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(children: items),
+        ),
+      );
+
+  Widget _item(
+    String emoji,
+    String title, {
+    required VoidCallback onTap,
+    Widget? trailing,
+  }) =>
+      ListTile(
+        onTap: onTap,
+        leading: EmojiTile(emoji, size: 40),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        trailing: trailing,
+      );
 }

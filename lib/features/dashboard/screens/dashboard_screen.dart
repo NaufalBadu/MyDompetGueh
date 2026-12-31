@@ -9,7 +9,6 @@ import '../../../core/widgets/appear.dart';
 import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/budget_calculator.dart';
 import '../../../core/utils/currency_formatter.dart';
-import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/greeting.dart';
 import '../../../core/widgets/custom_card.dart';
 import '../../../core/widgets/error_state.dart';
@@ -164,10 +163,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         children: [
                           if (billProvider.period != null) ...[
                             Expanded(
-                              child: _SafeFundsCard(
-                                safeFunds: safeFunds,
-                                unpaidBills: unpaidBills,
-                              ),
+                              child: _SafeFundsCard(safeFunds: safeFunds),
                             ),
                             const SizedBox(width: 12),
                           ],
@@ -196,6 +192,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   for (final transaction in recent)
                     TransactionTile(
+                      card: false,
                       transaction: transaction,
                       categoryName:
                           provider.categoryName(transaction.categoryId),
@@ -214,7 +211,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _quickMenu() {
     final items = [
-      ('➕', 'Catat', AppColors.soft, _openAdd),
+      ('+', 'Catat', AppColors.soft, _openAdd),
       ('🐷', 'Tabungan', AppColors.softPeach, () => _open(const SavingsScreen())),
       ('🤝', 'Patungan', AppColors.softPink, () => _open(const DebtsScreen())),
       ('📅', 'Kalender', AppColors.softMint, () => _open(const CalendarScreen())),
@@ -295,9 +292,9 @@ class _BalanceCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(child: _glass('Pemasukan', income)),
+              Expanded(child: _glass('↓ Pemasukan', income)),
               const SizedBox(width: 12),
-              Expanded(child: _glass('Pengeluaran', expense)),
+              Expanded(child: _glass('↑ Pengeluaran', expense)),
             ],
           ),
         ],
@@ -340,65 +337,62 @@ class _DaysLeftCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final days = period.daysLeft(DateTime.now());
-    final title = switch (days) {
-      > 0 => '$days hari lagi',
-      0 => 'Hari ini',
-      _ => 'Lewat ${-days} hari',
-    };
-
-    return CustomCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Kiriman berikutnya',
-            style: TextStyle(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 6),
-          Text(title, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 4),
-          Text(DateFormatter.panjang(period.expectedEndDate)),
-        ],
-      ),
+    return _InfoCard(
+      label: 'Kiriman berikutnya',
+      value: switch (days) {
+        > 0 => '$days hari lagi',
+        0 => 'Hari ini',
+        _ => 'Lewat ${-days} hari',
+      },
     );
   }
 }
 
 class _SafeFundsCard extends StatelessWidget {
-  const _SafeFundsCard({required this.safeFunds, required this.unpaidBills});
+  const _SafeFundsCard({required this.safeFunds});
 
   final int safeFunds;
-  final int unpaidBills;
 
   @override
   Widget build(BuildContext context) {
-    final muted = TextStyle(color: AppColors.textSecondary);
+    return _InfoCard(
+      label: 'Dana aman',
+      value: CurrencyFormatter.format(safeFunds),
+      // Minus berarti saldo tidak cukup untuk semua tagihan.
+      color: safeFunds < 0 ? AppColors.danger : null,
+    );
+  }
+}
 
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.label, required this.value, this.color});
+
+  final String label;
+  final String value;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
     return CustomCard(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Dana aman ${CurrencyFormatter.format(safeFunds)}',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: safeFunds > 0 ? AppColors.success : AppColors.danger,
-                ),
+            label,
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 6),
-          Text(
-            'Tagihan belum dibayar ${CurrencyFormatter.format(unpaidBills)}',
-            style: muted,
-          ),
-          if (safeFunds < 0) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Uangmu kurang ${CurrencyFormatter.format(-safeFunds)} '
-              'untuk membayar semua tagihan.',
-              style: TextStyle(color: AppColors.danger),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700, color: color),
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -433,7 +427,7 @@ class _MoodCard extends StatelessWidget {
     final (emoji, title, background) = switch (status) {
       SpendingStatus.safe => (
           '🌱',
-          'Aman, pertahankan!',
+          'Hari ini hemat, pertahankan!',
           AppColors.softMint,
         ),
       SpendingStatus.warning => (
@@ -498,16 +492,16 @@ class _MoodCard extends StatelessWidget {
                 Text(title, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 4),
                 Text(
-                  'Jatah hari ini ${CurrencyFormatter.format(allowance)}, '
+                  'Jatah ${CurrencyFormatter.format(allowance)}, '
                   '${left < 0 ? 'lewat' : 'masih'} '
                   '${CurrencyFormatter.format(left.abs())}',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),
-                Text(prediction, style: muted),
+                Text(prediction, style: muted.copyWith(fontSize: 12)),
                 Text(
                   'Rata-rata ${CurrencyFormatter.format(average)} per hari',
-                  style: muted,
+                  style: muted.copyWith(fontSize: 12),
                 ),
               ],
             ),

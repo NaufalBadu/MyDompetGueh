@@ -48,7 +48,7 @@ class CategoryGrid extends StatelessWidget {
       button: true,
       selected: isSelected,
       child: Material(
-        color: isSelected ? AppColors.primary : AppColors.surface,
+        color: isSelected ? AppColors.soft : AppColors.surface,
         borderRadius: radius,
         child: InkWell(
           borderRadius: radius,
@@ -64,7 +64,7 @@ class CategoryGrid extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  category.name,
+                  categoryShortName(category.name),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
@@ -72,7 +72,7 @@ class CategoryGrid extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: isSelected
-                        ? AppColors.background
+                        ? AppColors.primary
                         : AppColors.textPrimary,
                   ),
                 ),

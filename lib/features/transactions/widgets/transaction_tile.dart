@@ -17,6 +17,8 @@ class TransactionTile extends StatelessWidget {
     this.onTap,
     this.subtitle,
     this.showDate = true,
+    this.card = true,
+    this.padding,
     this.margin = const EdgeInsets.symmetric(vertical: 4),
   });
 
@@ -27,7 +29,23 @@ class TransactionTile extends StatelessWidget {
   /// Dipakai kalau [showDate] false. Boleh null.
   final String? subtitle;
   final bool showDate;
+
+  /// False kalau barisnya sudah berada di dalam kartu atau daftar polos.
+  final bool card;
   final EdgeInsetsGeometry margin;
+
+  /// Jarak kiri kanan baris. Null memakai bawaan sesuai [card].
+  final double? padding;
+
+  String get _date {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final date = transaction.date;
+    if (DateUtils.isSameDay(date, today)) return 'Hari ini';
+    if (DateUtils.isSameDay(date, DateUtils.addDaysToDate(today, -1))) {
+      return 'Kemarin';
+    }
+    return DateFormatter.pendek(date);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,11 +54,16 @@ class TransactionTile extends StatelessWidget {
 
     final tile = ListTile(
       onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: padding ?? (card ? 12 : 0),
+      ),
       leading: EmojiTile(categoryEmoji(categoryName)),
-      title: Text(categoryName),
+      title: Text(
+        categoryName,
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
       subtitle: showDate
-          ? Text(DateFormatter.pendek(transaction.date))
+          ? Text(_date)
           : subtitle == null
               ? null
               : Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -54,12 +77,13 @@ class TransactionTile extends StatelessWidget {
           child: Text(
             '${isIncome ? '+' : '-'}'
             '${CurrencyFormatter.format(transaction.amount)}',
-            style: TextStyle(color: color, fontWeight: FontWeight.w600),
+            style: TextStyle(color: color, fontWeight: FontWeight.w700),
           ),
         ),
       ),
     );
 
+    if (!card) return tile;
     return Card(
       margin: margin,
       clipBehavior: Clip.antiAlias,

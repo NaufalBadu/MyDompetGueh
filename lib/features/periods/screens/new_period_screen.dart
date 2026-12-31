@@ -6,10 +6,13 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/models/transaction_type.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_input.dart';
 import '../../bills/providers/bill_provider.dart';
 import '../../transactions/providers/transaction_provider.dart';
+import '../models/period_summary.dart';
+import 'period_history_screen.dart';
 
 /// Menutup periode berjalan dan memulai periode baru mulai hari ini.
 class NewPeriodScreen extends StatefulWidget {
@@ -82,28 +85,15 @@ class _NewPeriodScreenState extends State<NewPeriodScreen> {
     if (_isSaving || !_formKey.currentState!.validate()) return;
 
     final total = CurrencyFormatter.format(_oldBalance + _incomeValue);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text('Mulai periode baru?'),
-        content: Text(
-          'Saldo awal periode baru $total. Periode sekarang ditutup dan '
+    final confirmed = await showConfirm(
+      context,
+      emoji: '🔄',
+      title: 'Mulai periode baru?',
+      message: 'Saldo awal periode baru $total. Periode sekarang ditutup dan '
           'transaksinya tidak bisa diubah lagi.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Mulai'),
-          ),
-        ],
-      ),
+      action: 'Mulai',
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     final transactions = context.read<TransactionProvider>();
     final bills = context.read<BillProvider>();
@@ -133,14 +123,15 @@ class _NewPeriodScreenState extends State<NewPeriodScreen> {
     final text = Theme.of(context).textTheme;
     const gap = SizedBox(height: 16);
     final muted = TextStyle(color: AppColors.textSecondary);
+    final provider = context.watch<TransactionProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Periode Baru')),
+      appBar: AppBar(title: const Text('Periode baru')),
       body: SafeArea(
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -197,17 +188,21 @@ class _NewPeriodScreenState extends State<NewPeriodScreen> {
                       color: AppColors.softPeach,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(
-                      'Saldo awal baru '
-                      '${CurrencyFormatter.format(_oldBalance + _incomeValue)}',
-                      style: text.titleMedium,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Saldo awal baru '
+                          '${CurrencyFormatter.format(_oldBalance + _incomeValue)}',
+                          style: text.titleMedium,
+                        ),
+                        Text(
+                          'Tagihan yang belum dibayar ikut pindah.',
+                          style: muted,
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Tagihan yang belum dibayar ikut pindah ke periode baru.',
-                  style: muted,
                 ),
                 const SizedBox(height: 24),
                 CustomButton(
@@ -215,6 +210,15 @@ class _NewPeriodScreenState extends State<NewPeriodScreen> {
                   isLoading: _isSaving,
                   onPressed: _submit,
                 ),
+                const SizedBox(height: 24),
+                Text('Riwayat periode', style: text.titleMedium),
+                for (final period in provider.periods) ...[
+                  const SizedBox(height: 8),
+                  PeriodCard(
+                    summary:
+                        PeriodSummary(period, provider.allTransactions),
+                  ),
+                ],
               ],
             ),
           ),

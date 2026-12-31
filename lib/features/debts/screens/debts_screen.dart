@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
 import '../models/debt.dart';
@@ -80,30 +81,15 @@ class _DebtsScreenState extends State<DebtsScreen> {
   }
 
   Future<void> _delete(Debt debt) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        scrollable: true,
-        title: const Text('Hapus catatan?'),
-        content: Text(
-          '${debt.friendName}, ${CurrencyFormatter.format(debt.amount)}',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(
-              'Hapus',
-              style: TextStyle(color: AppColors.danger),
-            ),
-          ),
-        ],
-      ),
+    final confirmed = await showConfirm(
+      context,
+      emoji: '🗑️',
+      title: 'Hapus catatan?',
+      message: '${debt.friendName}, ${CurrencyFormatter.format(debt.amount)}',
+      action: 'Hapus',
+      danger: true,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     await _run(() => _repository.delete(debt.id!));
   }
 
@@ -111,61 +97,93 @@ class _DebtsScreenState extends State<DebtsScreen> {
       .where((d) => !d.isPaid && d.direction == direction)
       .fold(0, (total, d) => total + d.amount);
 
+  /// Tandai lunas atau hapus.
+  Future<void> _openActions(Debt debt) async {
+    final action = await showModalBottomSheet<VoidCallback>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheet) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              ListTile(
+                leading: const Text('✅', style: TextStyle(fontSize: 22)),
+                title: Text(
+                  debt.isPaid ? 'Batalkan lunas' : 'Tandai lunas',
+                ),
+                onTap: () => Navigator.of(sheet).pop(
+                  () => _run(
+                    () => _repository.setPaid(
+                      debt.id!,
+                      debt.isPaid ? null : DateTime.now(),
+                    ),
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Text('🗑️', style: TextStyle(fontSize: 22)),
+                title: const Text('Hapus catatan'),
+                onTap: () => Navigator.of(sheet).pop(() => _delete(debt)),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (mounted) action?.call();
+  }
+
   Widget _tile(Debt debt) {
     final owedToMe = debt.direction == DebtDirection.owedToMe;
     final details = [
-      owedToMe ? 'Utang ke kamu' : 'Utangmu',
-      DateFormatter.pendek(debt.date),
+      if (debt.isPaid)
+        'Lunas ${DateFormatter.pendek(debt.paidAt!)}'
+      else ...[
+        owedToMe ? 'Utang ke kamu' : 'Utangmu',
+        DateFormatter.pendek(debt.date),
+      ],
       ?debt.note,
-      if (debt.isPaid) 'Lunas ${DateFormatter.pendek(debt.paidAt!)}',
     ].join(' · ');
-
-    final tile = ListTile(
-      contentPadding: const EdgeInsets.only(left: 12, right: 4),
-      leading: EmojiTile(
-        debt.friendName.isEmpty
-            ? '👤'
-            : debt.friendName.characters.first.toUpperCase(),
-        color: owedToMe ? AppColors.softMint : AppColors.softPink,
-      ),
-      title: Text(
-        '${debt.friendName} · ${CurrencyFormatter.format(debt.amount)}',
-        style: TextStyle(
-          color: debt.isPaid
-              ? AppColors.textSecondary
-              : owedToMe
-                  ? AppColors.success
-                  : AppColors.danger,
-          decoration: debt.isPaid ? TextDecoration.lineThrough : null,
-        ),
-      ),
-      subtitle: Text(details),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Dicentang berarti sudah lunas.
-          Checkbox(
-            value: debt.isPaid,
-            onChanged: (value) => _run(
-              () => _repository.setPaid(
-                debt.id!,
-                value == true ? DateTime.now() : null,
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Hapus catatan',
-            onPressed: () => _delete(debt),
-            icon: const Icon(Icons.delete_outline),
-          ),
-        ],
-      ),
-    );
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
       clipBehavior: Clip.antiAlias,
-      child: tile,
+      child: ListTile(
+        onTap: () => _openActions(debt),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+        leading: EmojiTile(
+          debt.isPaid
+              ? '✓'
+              : debt.friendName.isEmpty
+                  ? '👤'
+                  : debt.friendName.characters.first.toUpperCase(),
+          color: debt.isPaid
+              ? AppColors.softMint
+              : owedToMe
+                  ? AppColors.soft
+                  : AppColors.softPink,
+        ),
+        title: Text(
+          debt.friendName,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(details),
+        trailing: Text(
+          CurrencyFormatter.format(debt.amount),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: debt.isPaid
+                ? AppColors.textSecondary
+                : owedToMe
+                    ? AppColors.success
+                    : AppColors.danger,
+          ),
+        ),
+      ),
     );
   }
 
@@ -198,7 +216,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
     final debts = _debts;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Patungan dan utang')),
+      appBar: AppBar(title: const Text('Patungan')),
       body: _failed
           ? ErrorState(onRetry: _retry)
           : debts == null
@@ -243,7 +261,11 @@ class _DebtsScreenState extends State<DebtsScreen> {
           child: Row(
             children: [
               Expanded(
-                child: OutlinedButton(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.soft,
+                    foregroundColor: AppColors.primary,
+                  ),
                   onPressed: () => _add(isSplit: false),
                   child: const Text('Catat utang'),
                 ),

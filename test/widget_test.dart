@@ -105,7 +105,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Filter'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Masuk'));
+    // Yang terakhir ada di lembar filter, di atas pil Riwayat.
+    await tester.tap(find.text('Masuk').last);
     await tester.pump();
     await tester.ensureVisible(find.text('Terapkan'));
     await tester.tap(find.text('Terapkan'));
@@ -151,7 +152,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Bayar'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Bayar'));
     await tester.pumpAndSettle();
 
     expect(find.text('Bayar tagihan?'), findsOneWidget);
@@ -160,7 +161,7 @@ void main() {
 
   testWidgets('formulir tagihan terbuka dari menu Tagihan', (tester) async {
     await tester.pumpWidget(app(showOnboarding: false));
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Tagihan'));
+    await tester.tap(find.byKey(const ValueKey('menu-Tagihan')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.widgetWithText(FloatingActionButton, 'Tambah'));
@@ -190,7 +191,8 @@ void main() {
         child: const MaterialApp(home: DashboardScreen()),
       ),
     );
-    expect(find.text('Dana aman Rp1.000.000'), findsOneWidget);
+    expect(find.text('Dana aman'), findsOneWidget);
+    expect(find.text('Rp1.000.000'), findsOneWidget);
 
     expect(find.text('Rp1.500.000'), findsOneWidget);
     expect(find.text('Transaksi terakhir'), findsOneWidget);
@@ -255,16 +257,16 @@ void main() {
       'Riwayat': 'Belum ada transaksi',
       'Statistik': 'Belum ada data',
       'Tagihan': 'Belum ada tagihan',
-      'Pengaturan': 'Kelola kategori',
+      'Atur': 'Kelola kategori',
       'Beranda': 'Saldo saat ini',
     };
     for (final MapEntry(key: menu, value: isi) in halaman.entries) {
-      await tester.tap(find.widgetWithText(NavigationDestination, menu));
+      await tester.tap(find.byKey(ValueKey('menu-$menu')));
       await tester.pumpAndSettle();
       expect(find.text(isi), findsOneWidget);
     }
 
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Tagihan'));
+    await tester.tap(find.byKey(const ValueKey('menu-Tagihan')));
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

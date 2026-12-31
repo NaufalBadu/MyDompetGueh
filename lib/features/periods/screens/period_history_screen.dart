@@ -25,23 +25,60 @@ class PeriodHistoryScreen extends StatelessWidget {
     final periods = provider.periods;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Riwayat Periode')),
+      appBar: AppBar(title: const Text('Riwayat periode')),
       body: ListView.separated(
         padding: const EdgeInsets.all(24),
         itemCount: periods.length,
         separatorBuilder: (_, _) => const SizedBox(height: 16),
         itemBuilder: (context, index) {
-          final summary =
-              PeriodSummary(periods[index], provider.allTransactions);
-          return CustomCard(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => PeriodDetailScreen(period: summary.period),
-              ),
-            ),
-            child: _SummaryView(summary: summary),
+          return PeriodCard(
+            summary: PeriodSummary(periods[index], provider.allTransactions),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Satu periode secara ringkas. Ketuk untuk melihat rinciannya.
+class PeriodCard extends StatelessWidget {
+  const PeriodCard({super.key, required this.summary});
+
+  final PeriodSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = summary.period.status == PeriodStatus.active;
+    final balance = CurrencyFormatter.format(summary.finalBalance);
+
+    return CustomCard(
+      padding: const EdgeInsets.all(16),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PeriodDetailScreen(period: summary.period),
+        ),
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _range(summary.period),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            Text(
+              isActive
+                  ? 'Sedang berjalan · saldo $balance'
+                  : 'Selesai · saldo akhir $balance',
+              style: TextStyle(
+                fontSize: 12,
+                color:
+                    isActive ? AppColors.success : AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

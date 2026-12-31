@@ -134,23 +134,9 @@ class StatisticsScreen extends StatelessWidget {
         const SizedBox(height: 16),
         CustomCard(
           child: Column(
-            children: [
-              _row('Pemasukan', income, AppColors.success),
-              const Divider(height: 24),
-              _row(
-                'Selisih',
-                income - expense,
-                income < expense ? AppColors.danger : AppColors.textPrimary,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        CustomCard(
-          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Pengeluaran per kategori', style: text.titleMedium),
+              Text('Per kategori', style: text.titleMedium),
               const SizedBox(height: 16),
               if (totals.isEmpty)
                 Text(
@@ -166,9 +152,23 @@ class StatisticsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        _section(context, 'Pengeluaran 7 hari terakhir', _daily(provider)),
+        _section(context, '7 hari terakhir', _daily(provider)),
         const SizedBox(height: 16),
-        _section(context, 'Dibanding periode lalu', _comparison(provider)),
+        _comparison(provider),
+        const SizedBox(height: 16),
+        CustomCard(
+          child: Column(
+            children: [
+              _row('Pemasukan', income, AppColors.success),
+              const Divider(height: 24),
+              _row(
+                'Selisih',
+                income - expense,
+                income < expense ? AppColors.danger : AppColors.textPrimary,
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

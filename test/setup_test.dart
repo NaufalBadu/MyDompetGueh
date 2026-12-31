@@ -78,8 +78,8 @@ void main() {
       ),
     );
 
-    await tester.ensureVisible(find.text('Simpan dan mulai'));
-    await tester.tap(find.text('Simpan dan mulai'));
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Mulai'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Mulai'));
     await tester.pump();
 
     expect(find.text('Nama wajib diisi'), findsOneWidget);

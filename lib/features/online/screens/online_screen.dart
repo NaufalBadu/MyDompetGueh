@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/widgets/emoji_tile.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../bills/providers/bill_provider.dart';
@@ -166,25 +167,15 @@ class _OnlineScreenState extends State<OnlineScreen> {
   }
 
   Future<void> _delete(OnlineBackup backup) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        scrollable: true,
-        title: const Text('Hapus cadangan?'),
-        content: Text('"${backup.name}" akan dihapus dari server.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: const Text('Hapus'),
-          ),
-        ],
-      ),
+    final confirmed = await showConfirm(
+      context,
+      emoji: '🗑️',
+      title: 'Hapus cadangan?',
+      message: '"${backup.name}" akan dihapus dari server.',
+      action: 'Hapus',
+      danger: true,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
 
     await _run(() async {
       await _api.delete(backup.id);
@@ -282,8 +273,14 @@ class _OnlineScreenState extends State<OnlineScreen> {
     );
   }
 
-  Widget _tile(OnlineBackup backup) => ListTile(
-        leading: const Icon(Icons.description_outlined),
+  Widget _tile(OnlineBackup backup) => Card(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        clipBehavior: Clip.antiAlias,
+        child: _backupRow(backup),
+      );
+
+  Widget _backupRow(OnlineBackup backup) => ListTile(
+        leading: const EmojiTile('📄'),
         title: Text(backup.name),
         subtitle: Text(
           '${DateFormatter.pendek(backup.createdAt)}, '
